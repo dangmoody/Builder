@@ -690,7 +690,7 @@ void *Builder_ArenaAllocateInternal( arena_t *arena, size_t size, size_t alignme
 // the old one was live and memcpy needs a length. This leaks the old block, same as every other
 // scratch allocation - nothing here is individually freed until the whole arena rewinds.
 #define Builder_ArenaRealloc( arena, old, type, oldCount, newCount ) \
-	( (type *) memcpy( Builder_ArenaAlloc( ( arena ), type, ( newCount ) ), ( old ), sizeof( type ) * (	size_t ) ( oldCount ) ) )
+	( (type *) memcpy( Builder_ArenaAlloc( ( arena ), type, ( newCount ) ), ( old ), sizeof( type ) * ( size_t ) ( oldCount ) ) )
 
 static bool Builder_StringEquals( const char *a, const char *b ) {
 	return strcmp( a, b ) == 0;
@@ -725,17 +725,17 @@ static bool Builder_StringContains( const char *str, const char *substring ) {
 static const char * Builder_FilenameFromPath( const char *path, uint64_t pathLength ) {
 	const char *filename = path;
 
-    if ( filename ) {
-        filename = path + pathLength;
-        while ( path != --filename ) {
-            if ( *filename == '\\' || *filename == '/' ) {
-                filename++;
-                break;
-            }
-        }
-    }
+	if ( filename ) {
+		filename = path + pathLength;
+		while ( path != --filename ) {
+			if ( *filename == '\\' || *filename == '/' ) {
+				filename++;
+				break;
+			}
+		}
+	}
 
-    return filename;
+	return filename;
 }
 
 static bool Builder_PathEndsWith( const char *path, const char *extension ) {
@@ -1809,7 +1809,7 @@ static uint64_t Builder_AppendHash( const uint64_t inHash, const char *string ) 
 	while ( *string ) {
 		outHash ^= (unsigned char) *(string++);
 		outHash *= UINT64_C(1099511628211);
-  }
+	}
 
 	return outHash;
 }
@@ -3444,15 +3444,15 @@ typedef struct compileDependencyArray_t {
 } compileDependencyArray_t;
 
 typedef struct libraryDependency_t {
-    uint64_t writeTime;
-    const char *libraryPath;
-    const char *libraryName;
+	uint64_t writeTime;
+	const char *libraryPath;
+	const char *libraryName;
 } libraryDependency_t;
 
 typedef struct libraryDependencyArray_t {
-    uint64_t count;
-    uint64_t capacity;
-    libraryDependency_t *libraries;
+	uint64_t count;
+	uint64_t capacity;
+	libraryDependency_t *libraries;
 } libraryDependencyArray_t;
 
 static const uint64_t g_builderDependenciesFileVersion = 1;
@@ -3463,8 +3463,8 @@ typedef struct builderConfigDependencies_t {
 	uint64_t						fileVersion;
 	uint64_t						linkCommandHash;
 	uint64_t						binaryWriteTime;
-    libraryDependencyArray_t        libraryDependencyArray;
-	uint64_t 						objectFileCount;
+	libraryDependencyArray_t		libraryDependencyArray;
+	uint64_t						objectFileCount;
 	objectToDependencyIndicies_t	*objectDependencyMap;
 	compileDependencyArray_t		compileDependencyArray;
 } builderConfigDependencies_t;
@@ -3551,13 +3551,13 @@ static byteBuffer_t Builder_ByteBufferFromConfigDependencies( arena_t *arena, co
 	Builder_ByteBufferPushU64( arena, &byteBuffer, configDependencies->linkCommandHash );
 	Builder_ByteBufferPushU64( arena, &byteBuffer, configDependencies->binaryWriteTime );
 
-    const libraryDependencyArray_t *libraryDependencyArray = &configDependencies->libraryDependencyArray;
+	const libraryDependencyArray_t *libraryDependencyArray = &configDependencies->libraryDependencyArray;
 	Builder_ByteBufferPushU64( arena, &byteBuffer, libraryDependencyArray->count );
 	for ( uint32_t libIndex = 0; libIndex < libraryDependencyArray->count; ++libIndex ) {
-        const libraryDependency_t *libDependency = &libraryDependencyArray->libraries[libIndex];
-        Builder_ByteBufferPushU64( arena, &byteBuffer, libDependency->writeTime );
-        Builder_ByteBufferPushString( arena, &byteBuffer, libDependency->libraryPath, strlen(libDependency->libraryPath) );
-    }
+		const libraryDependency_t *libDependency = &libraryDependencyArray->libraries[libIndex];
+		Builder_ByteBufferPushU64( arena, &byteBuffer, libDependency->writeTime );
+		Builder_ByteBufferPushString( arena, &byteBuffer, libDependency->libraryPath, strlen(libDependency->libraryPath) );
+	}
 
 	// for incremental compile
 	Builder_ByteBufferPushU64( arena, &byteBuffer, configDependencies->objectFileCount );
@@ -3590,17 +3590,18 @@ static builderConfigDependencies_t Builder_ConfigDependenciesFromByteBuffer( are
 		configDependencies.linkCommandHash = Builder_U64FromByteBuffer( byteBuffer );
 		configDependencies.binaryWriteTime = Builder_U64FromByteBuffer( byteBuffer );
 
-        libraryDependencyArray_t *libraryDependencyArray    = &configDependencies.libraryDependencyArray;
-        libraryDependencyArray->count		= Builder_U64FromByteBuffer( byteBuffer );
-		libraryDependencyArray->capacity		= libraryDependencyArray->count;
-        libraryDependencyArray->libraries	= Builder_ArenaAlloc( arena, libraryDependency_t, libraryDependencyArray->count );
-        for ( uint32_t libIndex = 0; libIndex < libraryDependencyArray->count; ++libIndex ) {
-            libraryDependency_t *libDependency = &libraryDependencyArray->libraries[libIndex];
-            libDependency->writeTime = Builder_U64FromByteBuffer( byteBuffer );
+		libraryDependencyArray_t *libraryDependencyArray = &configDependencies.libraryDependencyArray;
+		libraryDependencyArray->count		= Builder_U64FromByteBuffer( byteBuffer );
+		libraryDependencyArray->capacity	= libraryDependencyArray->count;
+		libraryDependencyArray->libraries	= Builder_ArenaAlloc( arena, libraryDependency_t, libraryDependencyArray->count );
+
+		for ( uint32_t libIndex = 0; libIndex < libraryDependencyArray->count; ++libIndex ) {
+			libraryDependency_t *libDependency = &libraryDependencyArray->libraries[libIndex];
+			libDependency->writeTime = Builder_U64FromByteBuffer( byteBuffer );
 			uint64_t pathLength;
-            libDependency->libraryPath = Builder_StringFromByteBuffer( arena, byteBuffer, &pathLength );
-            libDependency->libraryName = Builder_FilenameFromPath( libDependency->libraryPath, pathLength );
-        }
+			libDependency->libraryPath = Builder_StringFromByteBuffer( arena, byteBuffer, &pathLength );
+			libDependency->libraryName = Builder_FilenameFromPath( libDependency->libraryPath, pathLength );
+		}
 
 		// for incremental compile
 		configDependencies.objectFileCount		= Builder_U64FromByteBuffer( byteBuffer );
@@ -3612,15 +3613,17 @@ static builderConfigDependencies_t Builder_ConfigDependenciesFromByteBuffer( are
 			objectDependencies->dependencyCount		= Builder_U64FromByteBuffer( byteBuffer );
 			objectDependencies->dependencyCapacity	= objectDependencies->dependencyCount; // ceil to pow2?
 			objectDependencies->dependencyIndices	= Builder_ArenaAlloc( arena, uint64_t, objectDependencies->dependencyCapacity );
+
 			for ( uint64_t indiciesIndex = 0; indiciesIndex < objectDependencies->dependencyCount; ++indiciesIndex ) {
 				objectDependencies->dependencyIndices[indiciesIndex] = Builder_U64FromByteBuffer( byteBuffer );
 			}
 		}
 
 		compileDependencyArray_t *compileDependencyArray = &configDependencies.compileDependencyArray;
-		compileDependencyArray->count 			= Builder_U64FromByteBuffer( byteBuffer );
+		compileDependencyArray->count			= Builder_U64FromByteBuffer( byteBuffer );
 		compileDependencyArray->capacity		= compileDependencyArray->count;
 		compileDependencyArray->dependencies	= Builder_ArenaAlloc( arena, compileDependency_t, compileDependencyArray->capacity );
+
 		for ( uint64_t dependencyIndex = 0; dependencyIndex < compileDependencyArray->count; ++dependencyIndex ) {
 			compileDependency_t *dependency = &compileDependencyArray->dependencies[dependencyIndex];
 			dependency->dependency = Builder_StringFromByteBuffer( arena, byteBuffer, &dependency->dependencyLength );
@@ -3846,18 +3849,18 @@ static void Builder_GetExePath( char **argv, char *outExePath ) {
 }
 
 typedef struct builderLinkContext_t {
-	 BuildConfig					*config;
-	 const char						*compilerPath;
-	 const char						*binaryPath;
-	 const char						*clangSanitizerResourceDir;
+	BuildConfig					*config;
+	const char					*compilerPath;
+	const char					*binaryPath;
+	const char					*clangSanitizerResourceDir;
 #if defined ( _WIN32 )
-	 builderMSVCInstall_t			*msvcInstall;
-	 builderWindowsSDKInstall_t		*windowsSDKInstall;
-	 bool							useMSVCLink;
-	 bool							compilerIsMSVC;
-	 bool							debugDefineSet;
+	builderMSVCInstall_t		*msvcInstall;
+	builderWindowsSDKInstall_t	*windowsSDKInstall;
+	bool						useMSVCLink;
+	bool						compilerIsMSVC;
+	bool						debugDefineSet;
 #endif
-	bool							compilerIsGCC;
+	bool						compilerIsGCC;
 } builderLinkContext_t;
 
 static const char * Builder_CreateLinkCommand( arena_t *commandArena, builderLinkContext_t *linkContext, builderPostBuildConfigData_t *postBuildData ) {
@@ -4005,9 +4008,9 @@ static const char * Builder_CreateLinkCommand( arena_t *commandArena, builderLin
 				}
 			}
 
-            for ( builderStringChunk_t *chunk = config->additionalLibs.head; chunk; chunk = chunk->next ) {
-                for ( uint32_t libIndex = 0; libIndex < chunk->count; libIndex++ ) {
-                    const char *additionalLib = chunk->items[libIndex];
+			for ( builderStringChunk_t *chunk = config->additionalLibs.head; chunk; chunk = chunk->next ) {
+				for ( uint32_t libIndex = 0; libIndex < chunk->count; libIndex++ ) {
+					const char *additionalLib = chunk->items[libIndex];
 
 					// an explicit filename or path (e.g. "./foo.so", "foo.lib") is passed straight through
 					// "-l" is only correct for bare library names since it adds the "lib" prefix and an extension itself
@@ -4049,7 +4052,7 @@ static const char * Builder_CreateLinkCommand( arena_t *commandArena, builderLin
 			// GCC and clang both link the sanitizer runtime themselves when driving the link, unlike link.exe
 			Builder_AddSanitizerArgs( &scratch, &linkerArgs, config->sanitizers, "-fsanitize" );
 
-            StringBuilder_Appendf( scratch.arena, &linkerArgs, "-Wl,--trace " );
+			StringBuilder_Appendf( scratch.arena, &linkerArgs, "-Wl,--trace " );
 		}
 	}
 
@@ -4165,13 +4168,14 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 		uint32_t compilePacketCount = globList.count;
 
 		builderCompileContext_t compileContext = {
-			.config				= config,
-			.compilerPath		= context->compilerPath,
-			.useMSVCSyntax		= context->compilerIsMSVC || context->compilerIsClangCL,
+			.config			= config,
+			.compilerPath	= context->compilerPath,
+			.useMSVCSyntax	= context->compilerIsMSVC || context->compilerIsClangCL,
 		};
 
 		builderPostBuildConfigData_t *postBuildData = &context->postBuildConfigDependencyData[context->builtConfigs++];
-		*postBuildData = (builderPostBuildConfigData_t){ 0 };
+		*postBuildData = (builderPostBuildConfigData_t) { 0 };
+
 		if ( compilePacketCount > 0 ) {
 			postBuildData->packetCount = compilePacketCount;
 			postBuildData->compilePackets = Builder_ArenaAlloc( context->postBuildArena, builderCompilePacket_t, compilePacketCount );
@@ -4179,6 +4183,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 			scratch_t scratch = Builder_GetScratch( context->buildScratch->arena );
 
 			const char *baseCompileCommand = Builder_CreateCompilationCommand( scratch.arena, &compileContext );
+
 			if ( !baseCompileCommand ) {
 				Builder_Error( "Failed to create compilation command for config %s!\n", config->name );
 				Builder_RewindArena( context->buildScratch->arena, &configStart );
@@ -4203,6 +4208,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 
 			uint32_t written = 0;
 			builderCompilePacket_t *compilePackets = postBuildData->compilePackets;
+
 			for ( builderStringChunk_t *chunk = globList.head; chunk; chunk = chunk->next ) {
 				for ( uint32_t globbedFileIndex = 0; globbedFileIndex < chunk->count; globbedFileIndex++ ) {
 					const char *sourceFile = chunk->items[globbedFileIndex];
@@ -4231,6 +4237,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 
 			postBuildData->dependencyCacheFileName = Builder_FormatString( context->postBuildArena, "%s%c%s_%" PRIu64 ".builder-dependencies", context->intermediateFolder, BUILDER_PATH_SEPARATOR, config->name, configCompileCommandHash );
 			needsCompilePacketCount = compilePacketCount;
+			
 			if ( !options->forceRebuild ) {
 				// when we read from a byte buffer we use the count to track how much of it we have read
 				// and the capacity is how much there is to read
@@ -4249,9 +4256,9 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 
 					// iterate through, and swap with end if a file doesn't need to recompile
 					while ( packetIndex < needsCompilePacketCount ) {
-						const char *sourceFile 	= compilePackets[packetIndex].sourceFile;
-						const char *objectFile 	= compilePackets[packetIndex].intermediateFile;
-						uint64_t objectHash 	= compilePackets[packetIndex].compileCommandHash;
+						const char *sourceFile	= compilePackets[packetIndex].sourceFile;
+						const char *objectFile	= compilePackets[packetIndex].intermediateFile;
+						uint64_t objectHash		= compilePackets[packetIndex].compileCommandHash;
 
 						uint64_t sourceWriteTime, objectWriteTime;
 						if ( Builder_GetFileLastWriteTime( objectFile, &objectWriteTime) ) {
@@ -4423,16 +4430,16 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 			#endif
 			if ( compilePacketCount > 0 ) {
 				builderLinkContext_t linkContext = {
-					.config 					= config,
-					.compilerPath 				= context->compilerPath,
-					.binaryPath 				= binaryPath,
-					.clangSanitizerResourceDir 	= context->clangSanitizerResourceDir,
+					.config						= config,
+					.compilerPath				= context->compilerPath,
+					.binaryPath					= binaryPath,
+					.clangSanitizerResourceDir	= context->clangSanitizerResourceDir,
 #if defined ( _WIN32 )
-					.msvcInstall 				= &g_msvcInstall,
-					.windowsSDKInstall 			= &g_windowsSDKInstall,
-					.useMSVCLink 				= useMSVCLink,
+					.msvcInstall				= &g_msvcInstall,
+					.windowsSDKInstall			= &g_windowsSDKInstall,
+					.useMSVCLink				= useMSVCLink,
 					.compilerIsMSVC				= context->compilerIsMSVC,
-					.debugDefineSet 			= compileContext.debugDefineSet,
+					.debugDefineSet				= compileContext.debugDefineSet,
 #endif
 					.compilerIsGCC				= context->compilerIsGCC,
 				};
@@ -4479,8 +4486,8 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 			if ( !shouldLink && linkCommand ) {
 				const char *binaryPathToUse = config->binaryPathOverride ? config->binaryPathOverride : binaryPath;
 				if ( postBuildData->configDependencies.binaryWriteTime && Builder_GetFileLastWriteTime( binaryPathToUse, &binaryFileWriteTime ) ) {
-					const bool binaryMismatch 		= postBuildData->configDependencies.binaryWriteTime != binaryFileWriteTime;
-					const bool linkCommandMismatch 	= postBuildData->configDependencies.linkCommandHash != linkCommandHash;
+					const bool binaryMismatch		= postBuildData->configDependencies.binaryWriteTime != binaryFileWriteTime;
+					const bool linkCommandMismatch	= postBuildData->configDependencies.linkCommandHash != linkCommandHash;
 					shouldLink = binaryMismatch || linkCommandMismatch;
 				} else {
 					// binary doesn't exist, counts as a full link
@@ -4710,7 +4717,7 @@ static void Builder_WriteDependencyCache( builderBuildContext_t *context, Builde
 	printf( "Caching dependency info for incremental builds...\n\n" );
 
 	for ( uint32_t configIndex = 0; configIndex < context->builtConfigs; ++configIndex ) {
-		builderPostBuildConfigData_t *postBuildData 	= &context->postBuildConfigDependencyData[configIndex];
+		builderPostBuildConfigData_t *postBuildData		= &context->postBuildConfigDependencyData[configIndex];
 		builderConfigDependencies_t *configDependencies	= &postBuildData->configDependencies;
 
 		// only store dependencies for configs that need it
@@ -4766,8 +4773,8 @@ static void Builder_WriteDependencyCache( builderBuildContext_t *context, Builde
 			objectToDependencyIndicies_t *dependencyMap = &configDependencies->objectDependencyMap[dependencyInfo->compilePacketIndex];
 
 			*dependencyMap = (objectToDependencyIndicies_t ) {
-				.objectHash 		= compilePacket->compileCommandHash,
-				.dependencyCount 	= 0,
+				.objectHash			= compilePacket->compileCommandHash,
+				.dependencyCount	= 0,
 				.dependencyCapacity	= 16,
 				.dependencyIndices	= Builder_ArenaAlloc( context->postBuildArena, uint64_t, 16 )
 			};

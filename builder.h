@@ -5378,12 +5378,12 @@ int Build( BuilderOptions *options, int argc, char **argv ) {
 			for ( uint32_t lineIndex = 0; lineIndex < chunk->count; lineIndex++ ) {
 				buildSummaryLine_t *line = chunk->items[lineIndex];
 
-				printf( "    %-*s : %f ms %s\n", buildContext.buildSummary.lineLength, line->description, line->timeMS, line->suffix ? line->suffix : "" );
+				printf( "    %-*s : %f ms %s\n", (int) buildContext.buildSummary.lineLength, line->description, line->timeMS, line->suffix ? line->suffix : "" );
 			}
 		}
 
 		// separate because we want to get the end timestamp as late as possible
-		printf( "    %-*s : %f ms\n\n", buildContext.buildSummary.lineLength, "Total time", Builder_TimeMS() - totalTimeStart );
+		printf( "    %-*s : %f ms\n\n", (int) buildContext.buildSummary.lineLength, "Total time", Builder_TimeMS() - totalTimeStart );
 	}
 
 	Builder_FreeArenas( &buildSummaryArena, 1 );

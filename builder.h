@@ -3928,7 +3928,7 @@ typedef struct builderLinkContext_t {
 	bool						compilerIsGCC;
 } builderLinkContext_t;
 
-static const char * Builder_CreateLinkCommand( arena_t *commandArena, builderLinkContext_t *linkContext, builderPostBuildConfigData_t *postBuildData ) {
+static const char *Builder_CreateLinkCommand( arena_t *commandArena, builderLinkContext_t *linkContext ) {
 	scratch_t scratch = Builder_GetScratch( commandArena );
 
 	BuildConfig *config = linkContext->config;
@@ -4508,7 +4508,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 #endif
 					.compilerIsGCC				= context->compilerIsGCC,
 				};
-				linkCommand = Builder_CreateLinkCommand( context->buildScratch->arena, &linkContext, postBuildData );
+				linkCommand = Builder_CreateLinkCommand( context->buildScratch->arena, &linkContext );
 				linkCommandHash = Builder_HashString( linkCommand );
 
 				// insert the .o files after hashing to deal with file order inconsistencies due to globbing and rebuilds

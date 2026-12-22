@@ -1574,7 +1574,8 @@ static int32_t Builder_RunProcess( arena_t* results, const char *processAndArgs,
 		stderrWrite = stdoutWrite;
 	}
 
-	STARTUPINFO startInfo = { sizeof( startInfo ) };
+	STARTUPINFO startInfo = { 0 };
+	startInfo.cb = sizeof( startInfo );
 	startInfo.dwFlags = STARTF_USESTDHANDLES;
 	startInfo.hStdOutput = stdoutWrite;
 	startInfo.hStdError = stderrWrite;

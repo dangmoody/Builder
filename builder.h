@@ -552,7 +552,7 @@ typedef struct scratch_t {
 } scratch_t;
 
 
-BUILDER_THREAD_LOCAL arena_t g_scratches[NUM_SCRATCH_ARENAS];
+static BUILDER_THREAD_LOCAL arena_t g_scratches[NUM_SCRATCH_ARENAS];
 
 static arenaRewindSpot_t Builder_ArenaTell( arena_t *arena ) {
 	BUILDER_ASSERT( arena );

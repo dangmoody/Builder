@@ -769,10 +769,24 @@ static char *Builder_FormatStringV( arena_t *arena, const char *fmt, va_list arg
 	va_list argsCopy;
 	va_copy( argsCopy, args );
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	int length = vsnprintf( NULL, 0, fmt, args );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 	char *result = Builder_ArenaAlloc( arena, char, (uint64_t) length + 1 );
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	vsnprintf( result, (size_t) length + 1, fmt, argsCopy );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 	va_end( argsCopy );
 
 	return result;
@@ -834,7 +848,14 @@ static void Builder_Warning( const char *fmt, ... ) {
 
 	va_list args;
 	va_start( args, fmt );
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	vprintf( fmt, args );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 	va_end( args );
 
 	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_DEFAULT );
@@ -849,7 +870,14 @@ static void Builder_Error( const char *fmt, ... ) {
 
 	va_list args;
 	va_start( args, fmt );
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	vprintf( fmt, args );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 	va_end( args );
 
 	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_DEFAULT );
@@ -866,7 +894,14 @@ static void Builder_LogVerbose( const char *fmt, ... ) {
 
 	va_list args;
 	va_start( args, fmt );
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	vprintf( fmt, args );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 	va_end( args );
 }
 
@@ -943,10 +978,24 @@ static void StringBuilder_Appendf( arena_t *arena, stringBuilder_t *builder, con
 	va_list argsCopy;
 	va_copy( argsCopy, args );
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	buffer->length = (uint32_t) vsnprintf( NULL, 0, fmt, args );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 	buffer->data = Builder_ArenaAlloc( arena, char, buffer->length + 1 );
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
 	vsnprintf( buffer->data, buffer->length + 1, fmt, argsCopy );
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 	va_end( argsCopy );
 	buffer->data[buffer->length] = 0;
 
@@ -5336,7 +5385,9 @@ int Build( BuilderOptions *options, int argc, char **argv ) {
 
 #endif // BUILDER_IMPLEMENTATION
 
+#ifdef __clang__
 #pragma clang diagnostic pop
+#endif // __clang__
 
 #ifdef __cplusplus
 }

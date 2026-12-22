@@ -499,6 +499,9 @@ int			Build( BuilderOptions *options, int argc, char **argv );
 #define BUILDER_ALIGNOF( type )		__alignof__( type )
 #endif
 
+#ifndef BUILDER_UNUSED
+#define BUILDER_UNUSED( x )			( (void) (x) )
+
 #define ARG_HELP_SHORT				"-h"
 #define ARG_HELP_LONG				"--help"
 #define ARG_VERBOSE_SHORT			"-v"
@@ -2351,6 +2354,8 @@ typedef struct {
 } builderFoundWindowsSDKVersionData_t;
 
 static void OnWindowsSDKVersionFound( arena_t *results, fileInfo_t *fileInfo, void *data ) {
+	BUILDER_UNUSED( results );
+
 	builderFoundWindowsSDKVersionData_t *foundData = (builderFoundWindowsSDKVersionData_t *) data;
 
 	builderWindowsSDKVersion_t version = { 0 };

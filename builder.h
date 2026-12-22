@@ -215,6 +215,8 @@ extern "C" {
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic ignored "-Wdeclaration-after-statement"
+#pragma clang diagnostic ignored "-Wswitch-default"
 
 #ifdef _WIN32
 #pragma clang diagnostic ignored "-Wmicrosoft-goto"
@@ -484,7 +486,7 @@ int		Build( BuilderOptions *options, int argc, char **argv );
 
 // alignof is only a keyword in C++ and C23. C11 and C17 have it as a macro in <stdalign.h>, which we'd rather not
 // pull in (or clash with), and _Alignof has been a keyword since C11 anyway.
-#ifdef __cplusplus
+#if defined( __cplusplus )
 #define BUILDER_ALIGNOF( type )		alignof( type )
 #elif defined( __STDC_VERSION__ ) && __STDC_VERSION__ >= 201112L
 #define BUILDER_ALIGNOF( type )		_Alignof( type )
@@ -542,7 +544,7 @@ typedef struct scratch_t {
 
 BUILDER_THREAD_LOCAL arena_t g_scratches[NUM_SCRATCH_ARENAS];
 
-arenaRewindSpot_t Builder_ArenaTell( arena_t *arena ) {
+static arenaRewindSpot_t Builder_ArenaTell( arena_t *arena ) {
 	BUILDER_ASSERT( arena );
 
 	arenaRewindSpot_t marker;
@@ -552,7 +554,7 @@ arenaRewindSpot_t Builder_ArenaTell( arena_t *arena ) {
 	return marker;
 }
 
-scratch_t Builder_GetScratch( arena_t *activeArena ) {
+static scratch_t Builder_GetScratch( arena_t *activeArena ) {
 	// NULL means the caller isn't holding one, so there's nothing to avoid
 	for ( int scratchIndex = 0; scratchIndex < NUM_SCRATCH_ARENAS; scratchIndex++ ) {
 		arena_t *scratchArena = &g_scratches[scratchIndex];
@@ -573,7 +575,7 @@ scratch_t Builder_GetScratch( arena_t *activeArena ) {
 	return empty;
 }
 
-void Builder_RewindArena( arena_t *arena, arenaRewindSpot_t *rewindLocation ) {
+static void Builder_RewindArena( arena_t *arena, arenaRewindSpot_t *rewindLocation ) {
 	BUILDER_ASSERT( arena );
 	BUILDER_ASSERT( rewindLocation );
 
@@ -596,13 +598,13 @@ void Builder_RewindArena( arena_t *arena, arenaRewindSpot_t *rewindLocation ) {
 	}
 }
 
-void Builder_RewindScratch( scratch_t *scratch ) {
+static void Builder_RewindScratch( scratch_t *scratch ) {
 	BUILDER_ASSERT( scratch );
 
 	Builder_RewindArena( scratch->arena, &scratch->rewind );
 }
 
-void Builder_FreeArenas( arena_t *arenas, uint32_t arenaCount ) {
+static void Builder_FreeArenas( arena_t *arenas, uint32_t arenaCount ) {
 	for ( uint32_t arenaIndex = 0; arenaIndex < arenaCount; ++arenaIndex ) {
 		arena_t *arena = &arenas[arenaIndex];
 		arenaBlock_t *block = arena->head;
@@ -620,11 +622,11 @@ void Builder_FreeArenas( arena_t *arenas, uint32_t arenaCount ) {
 	}
 }
 
-void Builder_FreeScratch( void ) {
+static void Builder_FreeScratch( void ) {
 	Builder_FreeArenas( g_scratches, NUM_SCRATCH_ARENAS );
 }
 
-void *Builder_ArenaAllocateInternal( arena_t *arena, size_t size, size_t alignment ) {
+static void *Builder_ArenaAllocateInternal( arena_t *arena, size_t size, size_t alignment ) {
 	BUILDER_ASSERT( arena );
 
 	arenaBlock_t *block = arena->tail;

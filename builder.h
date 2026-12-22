@@ -1579,6 +1579,10 @@ static int32_t Builder_RunProcess( arena_t* results, const char *processAndArgs,
 
 	char *combinedEnvVars = NULL;
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-qual"
+#endif
 	if ( !CreateProcess(
 		NULL,
 		(LPSTR) processAndArgs,
@@ -1594,6 +1598,9 @@ static int32_t Builder_RunProcess( arena_t* results, const char *processAndArgs,
 		Builder_Error( "Failed to create process: 0x%X.\n", GetLastError() );
 		return -1;
 	}
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 	// close the write ends of the pipes on the parent side
 	// the child inherited its own copies so this must happen before we start reading

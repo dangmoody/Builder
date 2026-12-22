@@ -791,7 +791,7 @@ typedef enum {
 
 static void Builder_SetConsoleTextColor( const builderConsoleTextColor_t color ) {
 #if defined( _WIN32 )
-	DWORD colorWin = 0;
+	WORD colorWin = 0;
 
 	switch ( color ) {
 		case CONSOLE_TEXT_COLOR_DEFAULT:	colorWin = 0x07; break;

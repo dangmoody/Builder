@@ -975,6 +975,8 @@ TEMPER_TEST( TestZedJSON, TEMPER_FLAG_SHOULD_RUN ) {
 				Builder_FormatString( &testScratch, "\"command\": \"%s\"", buildEXEFilename ),
 				"\"" ARG_CONFIG "config\"",
 				"\"--release\"",
+				"\"label\": \"Re-generate Zed files\"",
+				"\"--zed\"",
 			),
 		},
 		{

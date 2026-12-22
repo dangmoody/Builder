@@ -48,10 +48,11 @@ int main( int argc, char **argv ) {
 		};
 
 		ZedJSONOptions zedOptions = {
-			.taskConfigs		= taskConfigs,
-			.taskConfigsCount	= BUILDER_COUNT_OF( taskConfigs ),
-			.debugConfigs		= debugConfigs,
-			.debugConfigsCount	= BUILDER_COUNT_OF( debugConfigs ),
+			.taskConfigs					= taskConfigs,
+			.taskConfigsCount				= BUILDER_COUNT_OF( taskConfigs ),
+			.debugConfigs					= debugConfigs,
+			.debugConfigsCount				= BUILDER_COUNT_OF( debugConfigs ),
+			.generateZedJSONFilesArgument	= "--zed",
 		};
 
 		return Builder_GenerateZedJSONFiles( &options, &zedOptions, argc, argv ) ? 0 : 1;

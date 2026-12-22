@@ -149,6 +149,10 @@ typedef struct ZedJSONOptions {
 	// Leave NULL (and debugConfigsCount at 0) to default to one debug config per BuilderOptions::configs entry.
 	ZedDebugConfig	*debugConfigs;
 	uint32_t		debugConfigsCount;
+	
+	// The command line arg that you pass through to generate Zed JSON files.
+	// Set this to make Builder generate a "Re-generate Zed files" task in your tasks.json.
+	const char		*generateZedJSONFilesArgument;
 } ZedJSONOptions;
 
 bool	Builder_GenerateZedJSONFiles( BuilderOptions *options, ZedJSONOptions *zedOptions, int argc, char **argv );
@@ -198,6 +202,8 @@ bool Builder_GenerateZedJSONFiles( BuilderOptions *options, ZedJSONOptions *zedO
 
 	// tasks.json
 	{
+		bool generateRegenerateTask = !Builder_StringIsEmpty( zedOptions->generateZedJSONFilesArgument );
+
 		if ( zedOptions->taskConfigsCount == 0 ) {
 			zedOptions->taskConfigs = Builder_ArenaAlloc( scratch.arena, ZedTaskConfig, options->configs.count );
 			zedOptions->taskConfigsCount = options->configs.count;
@@ -253,7 +259,23 @@ bool Builder_GenerateZedJSONFiles( BuilderOptions *options, ZedJSONOptions *zedO
 			}
 			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t]\n" );
 
-			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, configIndex < zedOptions->taskConfigsCount - 1 ? "\t},\n" : "\t}\n" );
+			bool isLastTask = configIndex == zedOptions->taskConfigsCount - 1 && !generateRegenerateTask;
+
+			if ( isLastTask ) {
+				StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t}\n" );
+			} else {
+				StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t},\n" );
+			}
+		}
+
+		if ( generateRegenerateTask ) {
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t{\n" );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t\"label\": \"Re-generate Zed files\",\n" );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t\"command\": \"%s\",\n", buildCommand );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t\"args\": [\n" );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t\t\"%s\"\n", zedOptions->generateZedJSONFilesArgument );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t\t]\n" );
+			StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "\t}\n" );
 		}
 
 		StringBuilder_Appendf( scratch.arena, &tasksJSONContent, "]\n" );

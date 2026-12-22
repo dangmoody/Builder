@@ -219,6 +219,7 @@ extern "C" {
 #pragma clang diagnostic ignored "-Wswitch-default"
 #pragma clang diagnostic ignored "-Wswitch-enum"
 #pragma clang diagnostic ignored "-Wpre-c11-compat"
+#pragma clang diagnostic ignored "-Wpadded"
 
 #ifdef _WIN32
 #pragma clang diagnostic ignored "-Wmicrosoft-goto"

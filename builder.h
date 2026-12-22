@@ -958,7 +958,7 @@ static void StringBuilder_Appendf( arena_t *arena, stringBuilder_t *builder, con
 	va_end( args );
 }
 
-static char *StringBuilder_ToString( arena_t *arena, stringBuilder_t *builder, uint64_t *outLength ) {
+static char *StringBuilder_ToString( arena_t *arena, const stringBuilder_t *builder, uint64_t *outLength ) {
 	BUILDER_ASSERT( arena );
 	BUILDER_ASSERT( builder );
 
@@ -1160,7 +1160,7 @@ static char *Builder_ReadEntireFile( arena_t *arena, const char *filename, uint6
 
 static bool Builder_WriteStringBuilderToFile( arena_t *arena, const stringBuilder_t *sb, const char *filename ) {
 	uint64_t stringLength;
-	const char *str = StringBuilder_ToString( arena, (stringBuilder_t *) sb, &stringLength );
+	const char *str = StringBuilder_ToString( arena, sb, &stringLength );
 	return Builder_WriteEntireFile( filename, str, stringLength );
 }
 

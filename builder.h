@@ -883,8 +883,8 @@ typedef struct buildSummaryPtrChunk_t {
 typedef struct buildSummaryList_t {
 	struct buildSummaryPtrChunk_t	*head;
 	struct buildSummaryPtrChunk_t	*tail;
-	uint32_t						count;
-	uint32_t						lineLength;
+	uint64_t						count;
+	uint64_t						lineLength;
 } buildSummaryList_t;
 
 static bool Builder_IsWarningLevelAllowed_Clang( const char *warningLevel ) {

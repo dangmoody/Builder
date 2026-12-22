@@ -2830,7 +2830,7 @@ static const char *GetLanguageVersionString( const LanguageVersion version ) {
 		case LANGUAGE_VERSION_CPP23:	return "c++23";
 	}
 
-	BUILDER_ASSERT( "Unrecognised language version specified!\n" );
+	BUILDER_ASSERT( false && "Unrecognised language version specified!\n" );
 
 	return NULL;
 }
@@ -2845,7 +2845,7 @@ static const char *Builder_GetOptimizationString_Clang( const Optimization optim
 		case OPTIMIZATION_PROGRAM_SPEED:			return "-O3";
 	}
 
-	BUILDER_ASSERT( "Unrecognised optimization mode specified!\n" );
+	BUILDER_ASSERT( false && "Unrecognised optimization mode specified!\n" );
 
 	return NULL;
 }
@@ -2860,7 +2860,7 @@ static const char *Builder_GetOptimizationString_MSVC( const Optimization optimi
 		case OPTIMIZATION_PROGRAM_SPEED:			return "/O2";
 	}
 
-	BUILDER_ASSERT( "Unrecognised optimization mode specified!\n" );
+	BUILDER_ASSERT( false && "Unrecognised optimization mode specified!\n" );
 
 	return NULL;
 }

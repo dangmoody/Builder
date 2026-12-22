@@ -237,6 +237,12 @@ static char *Test_RunProcess( arena_t *arena, const char *args, const int32_t ex
 	return output;
 }
 
+static void Test_RawCompileBuildEXE( arena_t *arena, const char *buildSourceFilename, const char *buildEXEFilename ) {
+	const char *args = Builder_FormatString( arena, "%s -Werror -Wall -Wextra -Wpedantic -o \"%s\" %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
+
+	Test_RunProcess( arena, args, 0, true );
+}
+
 typedef struct {
 	const char	*filename;
 	char		*originalContents;
@@ -364,11 +370,7 @@ TEMPER_TEST_PARAMETRIC( Test_Build, TEMPER_FLAG_SHOULD_RUN,
 		Builder_RewindArena( &testScratch, &testScratchStart );
 
 		// initial build test
-		{
-			const char *buildCMDArgs = Builder_FormatString( &testScratch, "%s -o %s %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
-
-			Test_RunProcess( &testScratch, buildCMDArgs, 0, true );
-		}
+		Test_RawCompileBuildEXE( &testScratch, buildSourceFilename, buildEXEFilename );
 
 		const char *buildArgs = Builder_FormatString( &testScratch, "%s --%s", buildEXEFilename, compilerName );
 
@@ -765,11 +767,7 @@ TEMPER_TEST( Test_VisualStudio, TEMPER_FLAG_SHOULD_RUN ) {
 	};
 
 	// build the build EXE
-	{
-		const char *buildCMDArgs = Builder_FormatString( &testScratch, "%s -o %s %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
-
-		Test_RunProcess( &testScratch, buildCMDArgs, 0, true );
-	}
+	Test_RawCompileBuildEXE( &testScratch, buildSourceFilename, buildEXEFilename );
 
 	// generate the solution
 	{
@@ -1112,11 +1110,7 @@ TEMPER_TEST( Test10xWorkspace, TEMPER_FLAG_SHOULD_RUN ) {
 	);
 
 	// build the build EXE
-	{
-		const char *buildCMDArgs = Builder_FormatString( &testScratch, "%s -o %s %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
-
-		Test_RunProcess( &testScratch, buildCMDArgs, 0, true );
-	}
+	Test_RawCompileBuildEXE( &testScratch, buildSourceFilename, buildEXEFilename );
 
 	// generate the workspace
 	{
@@ -1224,8 +1218,7 @@ TEMPER_TEST( Test10xWorkspace, TEMPER_FLAG_SHOULD_RUN ) {
 		const char *spacesEXEFilename = Builder_FormatString( &testScratch, "%s/build with spaces%s", testFolder, exeExtension );
 		const char *spacesEXEPathEnd = Builder_FormatString( &testScratch, "%c%s%cbuild with spaces%s", BUILDER_PATH_SEPARATOR, testFolder, BUILDER_PATH_SEPARATOR, exeExtension );
 
-		const char *buildCMDArgs = Builder_FormatString( &testScratch, "%s -o \"%s\" %s", Test_GetCompilerPath( COMPILER_CLANG ), spacesEXEFilename, buildSourceFilename );
-		Test_RunProcess( &testScratch, buildCMDArgs, 0, true );
+		Test_RawCompileBuildEXE( &testScratch, buildSourceFilename, spacesEXEFilename );
 
 		const char *buildArgs = Builder_FormatString( &testScratch, "\"%s\" --10x", spacesEXEFilename );
 		Test_RunProcess( &testScratch, buildArgs, 0, true );

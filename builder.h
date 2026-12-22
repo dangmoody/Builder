@@ -708,8 +708,8 @@ static bool Builder_StringIsEmpty( const char *str ) {
 // strnlen() is not ISO C so linux cant use it without linking to C extension libraries
 // strict "-std=cNN" builds can hide its declaration, or on some CRTs the symbol itself, behind feature-test macros we dont control
 // so we have our own implementation
-static size_t Builder_Strnlen( const char *str, const size_t maxLength ) {
-	size_t length = 0;
+static uint64_t Builder_Strnlen( const char *str, const uint64_t maxLength ) {
+	uint64_t length = 0;
 
 	while ( length < maxLength && str[length] ) {
 		length++;
@@ -2149,8 +2149,8 @@ static bool Builder_PathMatchesPattern( const builderStringSliceArray_t *pattern
 static void Builder_GlobVisitCallback( arena_t *resultsArena, fileInfo_t *fileInfo, void *data ) {
 	builderGlobVisitCallbackData_t *callbackData = (builderGlobVisitCallbackData_t *)data;
 
-	uint32_t filenameLen = Builder_Strnlen( fileInfo->filename, 255 ); // filename length maxes here I think?
-	uint32_t fullFilenameLen = Builder_Strnlen( fileInfo->fullFilename, BUILDER_MAX_PATH + filenameLen );
+	uint64_t filenameLen = Builder_Strnlen( fileInfo->filename, 255 ); // filename length maxes here I think?
+	uint64_t fullFilenameLen = Builder_Strnlen( fileInfo->fullFilename, BUILDER_MAX_PATH + filenameLen );
 
 	if ( fullFilenameLen - filenameLen < callbackData->searchPathLen ) {
 		printf( "Error: Search path length was longer than full file path for file %s\n", fileInfo->fullFilename );

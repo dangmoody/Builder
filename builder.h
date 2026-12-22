@@ -4811,7 +4811,7 @@ static void Builder_WriteDependencyCache( builderBuildContext_t *context ) {
 			}
 
 			// recover the old data since these didn't compile
-			for ( uint32_t packetIndex = postBuildData->compiledPacketCount; packetIndex < postBuildData->packetCount; ++packetIndex ) {
+			for ( uint64_t packetIndex = postBuildData->compiledPacketCount; packetIndex < postBuildData->packetCount; ++packetIndex ) {
 				objectToDependencyIndicies_t *objectDependencies = &objectToDependencyMapping[packetIndex];
 				*objectDependencies = (objectToDependencyIndicies_t) { 0 };
 

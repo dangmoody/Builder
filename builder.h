@@ -3576,7 +3576,14 @@ static uint64_t Builder_U64FromByteBuffer( byteBuffer_t *byteBuffer ) {
 	uint64_t value = 0;
 
 	if ( byteBuffer->capacity >= byteBuffer->count + sizeof( uint64_t ) ) {
-		value = *((uint64_t *) &byteBuffer->data[byteBuffer->count]);
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 0] << 0;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 1] << 8;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 2] << 16;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 3] << 24;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 4] << 32;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 5] << 40;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 6] << 48;
+		value |= (uint64_t) byteBuffer->data[byteBuffer->count + 7] << 56;
 	}
 
 	byteBuffer->count += sizeof( uint64_t );

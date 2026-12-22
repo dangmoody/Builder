@@ -501,6 +501,7 @@ int			Build( BuilderOptions *options, int argc, char **argv );
 
 #ifndef BUILDER_UNUSED
 #define BUILDER_UNUSED( x )			( (void) (x) )
+#endif
 
 #define ARG_HELP_SHORT				"-h"
 #define ARG_HELP_LONG				"--help"

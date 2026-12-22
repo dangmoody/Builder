@@ -1122,15 +1122,20 @@ static char *Builder_ReadEntireFile( arena_t *arena, const char *filename, uint6
 		return NULL;
 	}
 
-	long fileSize = ftell( file );
-	if ( fileSize < 0 ) {
+	long fileEnd = ftell( file );
+
+	if ( fileEnd < 0 ) {
 		Builder_Error( "Failed to determine size of file \"%s\".\n", filename );
 		fclose( file );
 		return NULL;
 	}
 
+	uint64_t fileSize = (uint64_t) fileEnd;
+
 	rewind( file );
+
 	char *buffer = Builder_ArenaAlloc( arena, char, fileSize );
+
 	if ( !buffer ) {
 		Builder_Error( "Memory allocation failed for file \"%s\".\n", filename );
 		fclose( file );
@@ -1140,14 +1145,13 @@ static char *Builder_ReadEntireFile( arena_t *arena, const char *filename, uint6
 	uint64_t readBytes = fread( buffer, sizeof( uint8_t ), fileSize, file );
 	if ( readBytes < fileSize ) {
 		Builder_Error( "Failed to read entire file \"%s\".\n", filename );
-		free( buffer );
 		fclose( file );
 		return NULL;
 	}
 
 	fclose( file );
 
-	*outSize = (uint64_t) fileSize;
+	*outSize = fileSize;
 
 	return buffer;
 }

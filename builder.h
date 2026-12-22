@@ -418,11 +418,13 @@ ConfigPtrList	Builder_MakeDependenciesInternal( BuildConfig **dependencies, uint
 
 // DO NOT CALL THESE DIRECTLY
 // CALL THE MACRO VERSIONS ABOVE INSTEAD
-void	Builder_AddStringsInternal( StringList *list, const char **strings, uint32_t count );
-void	Builder_AddDependenciesInternal( BuildConfig *config, BuildConfig **dependencies, uint32_t count );
+void		Builder_AddStringsInternal( StringList *list, const char **strings, uint32_t count );
+void		Builder_AddDependenciesInternal( BuildConfig *config, BuildConfig **dependencies, uint32_t count );
 
+bool		HasCommandLineArg( int argc, char **argv, const char *arg );
+const char	*GetCommandLineArgValue( int argc, char **argv, const char *arg );
 
-int		Build( BuilderOptions *options, int argc, char **argv );
+int			Build( BuilderOptions *options, int argc, char **argv );
 
 
 #ifdef BUILDER_IMPLEMENTATION

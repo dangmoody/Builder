@@ -4778,7 +4778,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 }
 
 // writes out the .builder-dependencies file for every config that compiled something this run
-static void Builder_WriteDependencyCache( builderBuildContext_t *context, BuilderOptions *options ) {
+static void Builder_WriteDependencyCache( builderBuildContext_t *context ) {
 	printf( "Caching dependency info for incremental builds...\n\n" );
 
 	for ( uint32_t configIndex = 0; configIndex < context->builtConfigs; ++configIndex ) {
@@ -5163,7 +5163,7 @@ int Build( BuilderOptions *options, int argc, char **argv ) {
 
 			// the relaunch never reaches the cache write after the loop
 			// so if we dont do this the self config would recompile every run
-			Builder_WriteDependencyCache( &buildContext, options );
+			Builder_WriteDependencyCache( &buildContext );
 
 			// atomically swap the freshly built binary into place
 			// never overwrite exePath in place since writing directly into a currently-executing image fails
@@ -5350,7 +5350,7 @@ int Build( BuilderOptions *options, int argc, char **argv ) {
 		}
 	}
 
-	Builder_WriteDependencyCache( &buildContext, options );
+	Builder_WriteDependencyCache( &buildContext );
 
 	{
 		Builder_FreeArenas( &postBuildArena, 1 );

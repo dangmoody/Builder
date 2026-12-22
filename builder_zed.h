@@ -283,18 +283,13 @@ bool Builder_GenerateZedJSONFiles( BuilderOptions *options, ZedJSONOptions *zedO
 		uint64_t length;
 		char *tasksJSONString = StringBuilder_ToString( scratch.arena, &tasksJSONContent, &length );
 
-		bool wroteFile = Builder_WriteEntireFile( tasksJSONFilename, tasksJSONString, length );
-
-		if ( wroteFile ) {
-			printf( "Done\n" );
-		} else {
+		if ( !Builder_WriteEntireFile( tasksJSONFilename, tasksJSONString, length ) ) {
 			Builder_Error( "Failed to write \"%s\".\n", tasksJSONFilename );
-		}
-
-		if ( !wroteFile ) {
 			Builder_RewindScratch( &scratch );
 			return false;
 		}
+
+		printf( "Done\n" );
 	}
 
 	// debug.json

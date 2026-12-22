@@ -217,6 +217,7 @@ extern "C" {
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeclaration-after-statement"
 #pragma clang diagnostic ignored "-Wswitch-default"
+#pragma clang diagnostic ignored "-Wpre-c11-compat"
 
 #ifdef _WIN32
 #pragma clang diagnostic ignored "-Wmicrosoft-goto"

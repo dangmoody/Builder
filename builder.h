@@ -2341,8 +2341,8 @@ typedef struct {
 } builderWindowsSDKInstall_t;
 
 #ifdef _WIN32
-builderMSVCInstall_t		g_msvcInstall = { 0 };
-builderWindowsSDKInstall_t	g_windowsSDKInstall = { 0 };
+static builderMSVCInstall_t		g_msvcInstall = { 0 };
+static builderWindowsSDKInstall_t	g_windowsSDKInstall = { 0 };
 #endif
 
 typedef struct {

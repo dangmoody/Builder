@@ -1214,7 +1214,7 @@ static char *Builder_ReadEntireFile( arena_t *arena, const char *filename, uint6
 	return buffer;
 }
 
-static bool Builder_WriteStringBuilderToFile( arena_t *arena, const stringBuilder_t *sb, const char *filename ) {
+static inline bool Builder_WriteStringBuilderToFile( arena_t *arena, const stringBuilder_t *sb, const char *filename ) {
 	uint64_t stringLength;
 	const char *str = StringBuilder_ToString( arena, sb, &stringLength );
 	return Builder_WriteEntireFile( filename, str, stringLength );
@@ -3449,11 +3449,13 @@ static void Builder_RunCompileJobPool( builderCompileJobPool_t *pool ) {
 #if defined( _WIN32 )
 static DWORD WINAPI Builder_CompileJobThreadProc( LPVOID param ) {
 	Builder_RunCompileJobPool( (builderCompileJobPool_t *) param );
+	Builder_FreeScratch();
 	return 0;
 }
 #elif defined( __linux__ )
 static void *Builder_CompileJobThreadProc( void *param ) {
 	Builder_RunCompileJobPool( (builderCompileJobPool_t *) param );
+	Builder_FreeScratch();
 	return NULL;
 }
 #endif

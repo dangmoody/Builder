@@ -130,6 +130,13 @@ Commands you set yourself (buildCommand, rebuildCommand, cleanCommand, etc.) are
 extern "C" {
 #endif
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeclaration-after-statement"
+#pragma clang diagnostic ignored "-Wpadded"
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
+#endif // __clang__
+
 #include "builder.h"
 
 #if defined( _WIN32 )
@@ -729,6 +736,10 @@ bool Builder_Generate10xWorkspace( BuilderOptions *options, TenXWorkspace *works
 }
 
 #endif // BUILDER_10X_IMPLEMENTATION
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif // __clang__
 
 #ifdef __cplusplus
 }

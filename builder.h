@@ -821,9 +821,9 @@ static char *Builder_FormatString( arena_t *arena, const char *fmt, ... ) {
 }
 
 typedef enum {
-	CONSOLE_TEXT_COLOR_DEFAULT	= 0,
-	CONSOLE_TEXT_COLOR_YELLOW	= 1,
-	CONSOLE_TEXT_COLOR_RED		= 2,
+	BUILDER_CONSOLE_TEXT_COLOR_DEFAULT	= 0,
+	BUILDER_CONSOLE_TEXT_COLOR_YELLOW	= 1,
+	BUILDER_CONSOLE_TEXT_COLOR_RED		= 2,
 } builderConsoleTextColor_t;
 
 static void Builder_SetConsoleTextColor( const builderConsoleTextColor_t color ) {
@@ -831,9 +831,9 @@ static void Builder_SetConsoleTextColor( const builderConsoleTextColor_t color )
 	WORD colorWin = 0;
 
 	switch ( color ) {
-		case CONSOLE_TEXT_COLOR_DEFAULT:	colorWin = 0x07; break;
-		case CONSOLE_TEXT_COLOR_YELLOW:		colorWin = 0x0E; break;
-		case CONSOLE_TEXT_COLOR_RED:		colorWin = 0x0C; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_DEFAULT:	colorWin = 0x07; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_YELLOW:		colorWin = 0x0E; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_RED:		colorWin = 0x0C; break;
 	}
 
 	BUILDER_ASSERT( colorWin && "Bad console text color specified." );
@@ -843,9 +843,9 @@ static void Builder_SetConsoleTextColor( const builderConsoleTextColor_t color )
 	const char *colorLinux = NULL;
 
 	switch ( color ) {
-		case CONSOLE_TEXT_COLOR_DEFAULT:	colorLinux = "\033[0m"; break;
-		case CONSOLE_TEXT_COLOR_YELLOW:		colorLinux = "\033[1;33m"; break;
-		case CONSOLE_TEXT_COLOR_RED:		colorLinux = "\033[1;31m"; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_DEFAULT:	colorLinux = "\033[0m"; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_YELLOW:		colorLinux = "\033[1;33m"; break;
+		case BUILDER_CONSOLE_TEXT_COLOR_RED:		colorLinux = "\033[1;31m"; break;
 	}
 
 	BUILDER_ASSERT( colorLinux && "Bad console text color specified." );
@@ -857,11 +857,11 @@ static void Builder_SetConsoleTextColor( const builderConsoleTextColor_t color )
 }
 
 static void Builder_Warning( const char *fmt, ... ) {
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_RED );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_RED );
 
 	printf( "WARNING: " );
 
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_YELLOW );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_YELLOW );
 
 	va_list args;
 	va_start( args, fmt );
@@ -875,15 +875,15 @@ static void Builder_Warning( const char *fmt, ... ) {
 #endif
 	va_end( args );
 
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_DEFAULT );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_DEFAULT );
 }
 
 static void Builder_Error( const char *fmt, ... ) {
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_RED );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_RED );
 
 	printf( "ERROR: " );
 
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_YELLOW );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_YELLOW );
 
 	va_list args;
 	va_start( args, fmt );
@@ -897,7 +897,7 @@ static void Builder_Error( const char *fmt, ... ) {
 #endif
 	va_end( args );
 
-	Builder_SetConsoleTextColor( CONSOLE_TEXT_COLOR_DEFAULT );
+	Builder_SetConsoleTextColor( BUILDER_CONSOLE_TEXT_COLOR_DEFAULT );
 }
 
 static bool g_verboseLogging = false;

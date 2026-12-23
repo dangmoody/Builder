@@ -408,6 +408,21 @@ typedef struct visualStudioFilterPathList_t {
 	uint32_t	count;
 } visualStudioFilterPathList_t;
 
+static const char *Builder_VSAddFilterUnique( arena_t *arena, visualStudioFilterPathList_t *filterPaths, const char *folder ) {
+	for ( uint32_t filterIndex = 0; filterIndex < filterPaths->count; filterIndex++ ) {
+		if ( Builder_StringEquals( filterPaths->paths[filterIndex], folder ) ) {
+			return filterPaths->paths[filterIndex];
+		}
+	}
+
+	// the caller keeps extending the folder path, so store a copy of this prefix
+	const char *filter = Builder_FormatString( arena, "%s", folder );
+	filterPaths->paths = Builder_ArenaRealloc( arena, filterPaths->paths, const char *, filterPaths->count, filterPaths->count + 1 );
+	filterPaths->paths[filterPaths->count++] = filter;
+
+	return filter;
+}
+
 static void Builder_VSAddFileUnique( arena_t *arena, visualStudioFileList_t *fileList, visualStudioFilterPathList_t *filterPaths, const char *file ) {
 	for ( uint32_t fileIndex = 0; fileIndex < fileList->count; fileIndex++ ) {
 		if ( Builder_StringEquals( fileList->files[fileIndex].filePath, file ) ) {
@@ -418,35 +433,19 @@ static void Builder_VSAddFileUnique( arena_t *arena, visualStudioFileList_t *fil
 	const char *filterFolder = NULL;
 
 	if ( !Builder_PathIsAbsolute( file ) ) {
-		const char *lastSeparator = Builder_VSFindLastSeparator( file );
+		const char *relativePath = file;
+		while ( relativePath[0] == '.' && ( relativePath[1] == '/' || relativePath[1] == '\\' ) ) {
+			relativePath += 2;
+		}
 
-		if ( lastSeparator ) {
-			size_t folderLength = (size_t) ( lastSeparator - file );
-			char *folder = Builder_ArenaAlloc( arena, char, folderLength + 1 );
-			memcpy( folder, file, folderLength );
-			folder[folderLength] = 0;
-
-			// visual studio wants backslashes in filter names regardless of host platform
-			for ( char *c = folder; *c; c++ ) {
-				if ( *c == '/' ) {
-					*c = '\\';
-				}
+		// Visual Studio requires every parent filter, even when it contains no files directly.
+		char *path = Builder_FormatString( arena, "%s", relativePath );
+		for ( char *c = path; *c; c++ ) {
+			if ( *c == '/' || *c == '\\' ) {
+				*c = 0;
+				filterFolder = Builder_VSAddFilterUnique( arena, filterPaths, path );
+				*c = '\\';
 			}
-
-			uint32_t filterIndex = 0;
-			for ( ; filterIndex < filterPaths->count; filterIndex++ ) {
-				if ( Builder_StringEquals( filterPaths->paths[filterIndex], folder ) ) {
-					break;
-				}
-			}
-
-			if ( filterIndex == filterPaths->count ) {
-				filterPaths->paths = Builder_ArenaRealloc( arena, filterPaths->paths, const char *, filterPaths->count, filterPaths->count + 1 );
-				filterPaths->paths[filterPaths->count] = folder;
-				filterPaths->count++;
-			}
-
-			filterFolder = filterPaths->paths[filterIndex];
 		}
 	}
 

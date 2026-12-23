@@ -94,7 +94,7 @@ int main( int argc, char **argv ) {
 				.name			= "app",
 				.configs		= appVsConfigs,
 				.configsCount	= BUILDER_COUNT_OF( appVsConfigs ),
-				.extraFiles		= MakeStringList( "src/app/**/*.h", "src/common.h" ),
+				.extraFiles		= MakeStringList( "src/app/**/*.h", "./src/common.h", "res/shaders/**/*.hlsl" ),
 			},
 		};
 

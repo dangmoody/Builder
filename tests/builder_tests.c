@@ -723,6 +723,7 @@ TEMPER_TEST( Test_VisualStudio, TEMPER_FLAG_SHOULD_RUN ) {
 				ARG_CONFIG "app --clang</NMakeReBuildCommandLine>",
 				ARG_CONFIG "app --clang --release</NMakeReBuildCommandLine>",
 				"_DEBUG;",
+				"<None Include=\"..\\res\\shaders\\basic.hlsl\" />",
 			),
 		},
 		{
@@ -751,9 +752,14 @@ TEMPER_TEST( Test_VisualStudio, TEMPER_FLAG_SHOULD_RUN ) {
 		{
 			.filename = Builder_FormatString( &testScratch, "%s/app.vcxproj.filters", visualStudioFolder ),
 			.expectedEntries = MakeStringList(
-				"<Filter Include=",
-				"utils",
-				"common.h",
+				"<Filter Include=\"src\">",
+				"<Filter Include=\"src\\app\">",
+				"<Filter Include=\"src\\app\\utils\">",
+				"<Filter>src\\app\\utils</Filter>",
+				"common.h\">\n\t\t\t<Filter>src</Filter>",
+				"<Filter Include=\"res\">",
+				"<Filter Include=\"res\\shaders\">",
+				"<None Include=\"..\\res\\shaders\\basic.hlsl\">\n\t\t\t<Filter>res\\shaders</Filter>",
 			),
 		},
 		{

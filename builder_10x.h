@@ -133,7 +133,7 @@ extern "C" {
 #include "builder.h"
 
 #if defined( _WIN32 )
-#include <windows.h>
+#include <Windows.h>
 #elif defined( __linux__ )
 #include <limits.h>
 #include <stdlib.h>

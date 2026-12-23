@@ -18,12 +18,12 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *mathlib = CreateBuildConfig( &options );
 	*mathlib = (BuildConfig) {
-		.name				= "mathlib",
-		.binaryName			= "mathlib",
-		// .binaryFolder		= "bin/debug",
-		.binaryType			= BINARY_TYPE_DYNAMIC_LIBRARY,
-		.sourceFiles		= MakeStringList( "src/mathlib/**/*.c" ),
-		.additionalIncludes	= MakeStringList( "src" ),
+		.name					= "mathlib",
+		.binaryName				= "mathlib",
+		// .binaryFolder			= "bin/debug",
+		.binaryType				= BINARY_TYPE_DYNAMIC_LIBRARY,
+		.sourceFiles			= MakeStringList( "src/mathlib/**/*.c" ),
+		.additionalIncludePaths	= MakeStringList( "src" ),
 	};
 
 	if ( HasCommandLineArg( argc, argv, "--release" ) ) {
@@ -37,15 +37,15 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *app = CreateBuildConfig( &options );
 	*app = (BuildConfig) {
-		.name				= "app",
-		.binaryName			= "app",
-		// .binaryFolder		= "bin/debug",
-		.binaryType			= BINARY_TYPE_EXE,
-		.dependsOn			= MakeDependencies( mathlib ),
-		.sourceFiles		= MakeStringList( "src/app/**/*.c" ),
-		.additionalIncludes	= MakeStringList( "src" ),
+		.name					= "app",
+		.binaryName				= "app",
+		// .binaryFolder			= "bin/debug",
+		.binaryType				= BINARY_TYPE_EXE,
+		.dependsOn				= MakeDependencies( mathlib ),
+		.sourceFiles			= MakeStringList( "src/app/**/*.c" ),
+		.additionalIncludePaths	= MakeStringList( "src" ),
 #if defined( _WIN32 )
-		.additionalLibs		= MakeStringList( "mathlib.lib" ),
+		.additionalLibs			= MakeStringList( "mathlib.lib" ),
 #else
 		.additionalLinkerArguments = MakeStringList( "-Wl,-rpath,$ORIGIN" ),
 #endif

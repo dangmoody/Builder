@@ -540,7 +540,7 @@ bool Builder_Generate10xWorkspace( BuilderOptions *options, TenXWorkspace *works
 		StringBuilder_Appendf( arena, &workspaceFileContent, "\t\t<AdditionalIncludePaths>\n" );
 		for ( buildConfigPtrChunk_t *chunk = options->configs.head; chunk; chunk = chunk->next ) {
 			for ( uint32_t configIndex = 0; configIndex < chunk->count; configIndex++ ) {
-				Builder_TenXAppendListItems( arena, &workspaceFileContent, "\t\t\t", "AdditionalIncludePath", &chunk->items[configIndex]->additionalIncludes );
+				Builder_TenXAppendListItems( arena, &workspaceFileContent, "\t\t\t", "AdditionalIncludePath", &chunk->items[configIndex]->additionalIncludePaths );
 			}
 		}
 

@@ -121,15 +121,15 @@ BuildConfigs can be built before/after other BuildConfigs through explicit order
 
 		BuildConfig *app = CreateBuildConfig( &options );
 		*app = (BuildConfig) {
-			.name				= "app",
-			.binaryFolder		= "bin",
-			.binaryName			= "app",
-			.dependsOn			= MakeDependencies( mathlib ),
-			.sourceFiles		= MakeStringList( "src/app/program.c" ),
-			.additionalIncludes	= MakeStringList( "src/mathlib" ),
-			.additionalLibPaths	= MakeStringList( "bin" ),
-			.additionalLibs		= MakeStringList( "mathlib" ),
-			.binaryType			= BINARY_TYPE_EXE,
+			.name					= "app",
+			.binaryFolder			= "bin",
+			.binaryName				= "app",
+			.dependsOn				= MakeDependencies( mathlib ),
+			.sourceFiles			= MakeStringList( "src/app/program.c" ),
+			.additionalIncludePaths	= MakeStringList( "src/mathlib" ),
+			.additionalLibPaths		= MakeStringList( "bin" ),
+			.additionalLibs			= MakeStringList( "mathlib" ),
+			.binaryType				= BINARY_TYPE_EXE,
 		};
 
 		return Build( &options, argc, argv );
@@ -239,6 +239,14 @@ extern "C" {
 #define BUILDER_ASSERT assert
 #endif
 
+#if defined( __clang__ ) || defined( __GNUC__ )
+#define BUILDER_DEPRECATED( name, msg )	__attribute__( ( deprecated( msg ) ) )
+#define BUILDER_ANONYMOUS_UNION			__extension__ union	// silences -pedantic in C99
+#elif defined( _MSC_VER )
+#define BUILDER_DEPRECATED( name, msg )	__pragma( warning( 1 : 4995 ) ) __pragma( deprecated( name ) )	// C4995 is level 3 by default but cl defaults to level 1
+#define BUILDER_ANONYMOUS_UNION			union
+#endif
+
 typedef enum BinaryType {
 	BINARY_TYPE_EXE	= 0,
 	BINARY_TYPE_DYNAMIC_LIBRARY,
@@ -306,7 +314,10 @@ typedef struct BuildConfig {
 	const char		*binaryFolder;
 	StringList		sourceFiles;
 	StringList		defines;
-	StringList		additionalIncludes;
+	BUILDER_ANONYMOUS_UNION {
+		StringList		additionalIncludes BUILDER_DEPRECATED( additionalIncludes, "Use additionalIncludePaths instead." );
+		StringList		additionalIncludePaths;
+	};
 	StringList		additionalCompilerArguments;
 	StringList		additionalLibPaths;
 	StringList		additionalLibs;
@@ -354,7 +365,10 @@ typedef struct BuilderOptions {
 	// If this is true then Builder will show all the shared compiler arguments for each source file first, followed by the source file it's building to what intermediate file.
 	// If this is false then Builder will show every compiler argument for every source file (the literal compiler arguments that got generated for each source file).
 	// This can be useful when you are building lots of compilation units.
-	bool			consolidateCompilerArgs;
+	BUILDER_ANONYMOUS_UNION {
+		bool			consolidateCompilerArgs BUILDER_DEPRECATED( consolidateCompilerArgs, "Use consolidateCompilerArguments instead." );
+		bool			consolidateCompilerArguments;
+	};
 
 	// Enables extra diagnostic logging throughout the build (each line prefixed "VERBOSE: ").
 	// You can set this yourself, or leave it and Builder will set it automatically if "-v" or "--verbose" is present in argv.
@@ -407,7 +421,7 @@ ConfigPtrList	Builder_MakeDependenciesInternal( BuildConfig **dependencies, uint
 // as often as you like and the entries accumulate.
 #define AddSourceFiles( config, ... )		( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->sourceFiles, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
 #define AddDefines( config, ... )			( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->defines, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )				// no "-D"/"/D" - Builder adds that for you
-#define AddIncludes( config, ... )			( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->additionalIncludes, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
+#define AddIncludes( config, ... )			( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->additionalIncludePaths, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
 #define AddCompilerArguments( config, ... )	( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->additionalCompilerArguments, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
 #define AddLibPaths( config, ... )			( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->additionalLibPaths, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
 #define AddLibs( config, ... )				( BUILDER_ASSERT( config ), Builder_AddStringsInternal( &( config )->additionalLibs, BUILDER_STRING_ARGS( __VA_ARGS__ ) ) )
@@ -3105,7 +3119,7 @@ static const char *Builder_CreateCompilationCommand( arena_t *commandArena, buil
 			, g_windowsSDKInstall.sharedIncludePath
 			, g_windowsSDKInstall.winrtIncludePath );
 
-		for ( builderStringChunk_t *chunk = config->additionalIncludes.head; chunk; chunk = chunk->next ) {
+		for ( builderStringChunk_t *chunk = config->additionalIncludePaths.head; chunk; chunk = chunk->next ) {
 			for ( uint32_t includeIndex = 0; includeIndex < chunk->count; includeIndex++ ) {
 				StringBuilder_Appendf( scratch.arena, &compileArgs, "/I%s ", chunk->items[includeIndex] );
 			}
@@ -3211,7 +3225,7 @@ static const char *Builder_CreateCompilationCommand( arena_t *commandArena, buil
 		}
 #endif
 
-		for ( builderStringChunk_t *chunk = config->additionalIncludes.head; chunk; chunk = chunk->next ) {
+		for ( builderStringChunk_t *chunk = config->additionalIncludePaths.head; chunk; chunk = chunk->next ) {
 			for ( uint32_t includeIndex = 0; includeIndex < chunk->count; includeIndex++ ) {
 				StringBuilder_Appendf( scratch.arena, &compileArgs, "-I%s ", chunk->items[includeIndex] );
 			}
@@ -3289,7 +3303,7 @@ typedef struct builderCompileJobPool_t {
 	builderCompilePacket_t				*compilePackets;
 	uint32_t							compilePacketCount;
 	bool								useMSVCSyntax;
-	bool								consolidateCompilerArgs;
+	bool								consolidateCompilerArguments;
 	builderCompileJobDependencyOutput_t	*dependencyOutputs;
 	builderAtomic32_t					dependencyOutputIndex;
 	builderAtomic32_t					nextCompileCommandIndex;
@@ -3302,7 +3316,7 @@ static bool Builder_CompileSourceFile( builderCompileJobPool_t *pool, builderCom
 	builderCompilePacket_t *compilePacket = &pool->compilePackets[compilePacketIndex];
 
 	// consolidated mode already printed the shared args once, so only show what this file builds into
-	if ( pool->consolidateCompilerArgs ) {
+	if ( pool->consolidateCompilerArguments ) {
 		printf( "%s -> %s\n", compilePacket->sourceFile, compilePacket->intermediateFile );
 	} else {
 		printf( "%s\n", compilePacket->compileCommand );
@@ -4408,7 +4422,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 
 			// show the shared args once instead of per file
 			// done here because baseCompileCommand dies with this scratch
-			if ( options->consolidateCompilerArgs && needsCompilePacketCount > 0 ) {
+			if ( options->consolidateCompilerArguments && needsCompilePacketCount > 0 ) {
 				printf( "Building with the following command line options for each source file:\n%s\n", baseCompileCommand );
 			}
 
@@ -4444,11 +4458,11 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 				}
 
 				builderCompileJobPool_t pool = {
-					.compilePackets				= postBuildData->compilePackets,
-					.compilePacketCount			= needsCompilePacketCount,
-					.useMSVCSyntax				= context->compilerIsMSVC || context->compilerIsClangCL,
-					.consolidateCompilerArgs	= options->consolidateCompilerArgs,
-					.dependencyOutputs			= dependencyOutputs
+					.compilePackets					= postBuildData->compilePackets,
+					.compilePacketCount				= needsCompilePacketCount,
+					.useMSVCSyntax					= context->compilerIsMSVC || context->compilerIsClangCL,
+					.consolidateCompilerArguments	= options->consolidateCompilerArguments,
+					.dependencyOutputs				= dependencyOutputs
 				};
 
 				if ( numAdditionalThreads > 0 ) {

@@ -1032,7 +1032,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 						// external include paths
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<ExternalIncludePath>" );
-						for ( builderStringChunk_t *chunk = buildConfig->additionalIncludes.head; chunk; chunk = chunk->next ) {
+						for ( builderStringChunk_t *chunk = buildConfig->additionalIncludePaths.head; chunk; chunk = chunk->next ) {
 							for ( uint32_t includeIndex = 0; includeIndex < chunk->count; includeIndex++ ) {
 								const char *include = chunk->items[includeIndex];
 

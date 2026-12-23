@@ -101,15 +101,15 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *app = CreateBuildConfig( &options );
 	*app = (BuildConfig) {
-		.name				= "app",
-		.binaryFolder		= "bin",
-		.binaryName			= "app",
-		.dependsOn			= MakeDependencies( mathlib ),
-		.sourceFiles		= MakeStringList( "src/app/program.c" ),
-		.additionalIncludes	= MakeStringList( "src/mathlib" ),
-		.additionalLibPaths	= MakeStringList( "bin" ),
-		.additionalLibs		= MakeStringList( "mathlib" ),
-		.binaryType			= BINARY_TYPE_EXE,
+		.name					= "app",
+		.binaryFolder			= "bin",
+		.binaryName				= "app",
+		.dependsOn				= MakeDependencies( mathlib ),
+		.sourceFiles			= MakeStringList( "src/app/program.c" ),
+		.additionalIncludePaths	= MakeStringList( "src/mathlib" ),
+		.additionalLibPaths		= MakeStringList( "bin" ),
+		.additionalLibs			= MakeStringList( "mathlib" ),
+		.binaryType				= BINARY_TYPE_EXE,
 	};
 
 	return Build( &options, argc, argv );

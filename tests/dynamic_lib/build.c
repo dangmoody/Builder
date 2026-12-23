@@ -23,18 +23,18 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *programConfig = CreateBuildConfig( &options );
 	*programConfig = (BuildConfig) {
-		.name				= "program",
-		.dependsOn			= MakeDependencies( libConfig ),
-		.binaryName			= "test_dynamic_lib_program",
-		.sourceFiles		= MakeStringList( "program/main.c" ),
-		.additionalIncludes	= MakeStringList( "lib" ),
-		.additionalLibPaths	= MakeStringList( "." ),
+		.name					= "program",
+		.dependsOn				= MakeDependencies( libConfig ),
+		.binaryName				= "test_dynamic_lib_program",
+		.sourceFiles			= MakeStringList( "program/main.c" ),
+		.additionalIncludePaths	= MakeStringList( "lib" ),
+		.additionalLibPaths		= MakeStringList( "." ),
 #if defined( _WIN32 )
-		.additionalLibs		= MakeStringList( "test_dynamic_lib.lib" ),
+		.additionalLibs			= MakeStringList( "test_dynamic_lib.lib" ),
 #else
-		.additionalLibs		= MakeStringList( "test_dynamic_lib.so" ),
+		.additionalLibs			= MakeStringList( "test_dynamic_lib.so" ),
 #endif
-		.binaryType			= BINARY_TYPE_EXE,
+		.binaryType				= BINARY_TYPE_EXE,
 	};
 
 	options.defaultConfig = programConfig;

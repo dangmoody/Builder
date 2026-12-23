@@ -181,7 +181,7 @@ typedef struct VSCodeCppPropertiesConfig {
 	const char				*name;
 
 	// The config from which Builder extracts the IntelliSense settings.
-	// Builder uses: config->additionalIncludes (includePath), config->defines,
+	// Builder uses: config->additionalIncludePaths (includePath), config->defines,
 	// and config->languageVersion (cStandard or cppStandard).
 	BuildConfig				*config;
 
@@ -293,10 +293,10 @@ bool Builder_GenerateVSCodeJSONFiles( BuilderOptions *options, VSCodeJSONOptions
 			StringBuilder_Appendf( scratch.arena, &cppPropertiesJSONContent, "\t\t{\n" );
 			StringBuilder_Appendf( scratch.arena, &cppPropertiesJSONContent, "\t\t\t\"name\": \"%s\",\n", configName );
 
-			if ( config->additionalIncludes.count > 0 ) {
+			if ( config->additionalIncludePaths.count > 0 ) {
 				StringBuilder_Appendf( scratch.arena, &cppPropertiesJSONContent, "\t\t\t\"includePath\": [\n" );
 
-				for ( builderStringChunk_t *chunk = config->additionalIncludes.head; chunk; chunk = chunk->next ) {
+				for ( builderStringChunk_t *chunk = config->additionalIncludePaths.head; chunk; chunk = chunk->next ) {
 					for ( uint32_t includeIndex = 0; includeIndex < chunk->count; includeIndex++ ) {
 						StringBuilder_Appendf( scratch.arena, &cppPropertiesJSONContent, "\t\t\t\t\"%s\",\n", chunk->items[includeIndex] );
 					}

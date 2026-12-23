@@ -17,12 +17,12 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *config = CreateBuildConfig( &options );
 	*config = (BuildConfig) {
-		.name				= "config",
-		.binaryName			= "test_compilation_database",
-		.binaryFolder		= "bin",
-		.sourceFiles		= MakeStringList( "src/*.c" ),
-		.additionalIncludes	= MakeStringList( "include" ),
-		.defines			= MakeStringList( "HELPER_VALUE=5" ),
+		.name					= "config",
+		.binaryName				= "test_compilation_database",
+		.binaryFolder			= "bin",
+		.sourceFiles			= MakeStringList( "src/*.c" ),
+		.additionalIncludePaths	= MakeStringList( "include" ),
+		.defines				= MakeStringList( "HELPER_VALUE=5" ),
 	};
 
 	options.defaultConfig = config;

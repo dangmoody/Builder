@@ -33,7 +33,7 @@ static void GenerateWaylandProtocols( BuildConfig *config ) {
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
 	Test_ApplyCompilerOverride( &options, argc, argv );
-	options.consolidateCompilerArgs = true;
+	options.consolidateCompilerArguments = true;
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
 	*options.selfRebuildConfig = (BuildConfig) {
@@ -93,8 +93,8 @@ int main( int argc, char **argv ) {
 			"src/video/offscreen/*.c",
 			"src/video/yuv2rgb/*.c"
 		),
-		.defines			= MakeStringList( "DLL_EXPORT" ),
-		.additionalIncludes	= MakeStringList(
+		.defines				= MakeStringList( "DLL_EXPORT" ),
+		.additionalIncludePaths	= MakeStringList(
 			"src",	// this feels dirty, are we sure we want to do this?
 			"include"
 		),
@@ -229,16 +229,16 @@ int main( int argc, char **argv ) {
 
 	BuildConfig *demo = CreateBuildConfig( &options );
 	*demo = (BuildConfig) {
-		.name				= "demo",
-		.binaryType			= BINARY_TYPE_EXE,
-		.binaryName			= "sdl-demo-app",
-		.binaryFolder		= BINARY_FOLDER,
-		.warningsAsErrors	= true,
-		.dependsOn			= MakeDependencies( sdl ),
-		.sourceFiles		= MakeStringList( "demo-app/*.cpp" ),
-		.additionalIncludes	= MakeStringList( "include" ),
-		.additionalLibPaths	= MakeStringList( BINARY_FOLDER ),
-		.additionalLibs		= MakeStringList( BINARY_NAME ),
+		.name					= "demo",
+		.binaryType				= BINARY_TYPE_EXE,
+		.binaryName				= "sdl-demo-app",
+		.binaryFolder			= BINARY_FOLDER,
+		.warningsAsErrors		= true,
+		.dependsOn				= MakeDependencies( sdl ),
+		.sourceFiles			= MakeStringList( "demo-app/*.cpp" ),
+		.additionalIncludePaths	= MakeStringList( "include" ),
+		.additionalLibPaths		= MakeStringList( BINARY_FOLDER ),
+		.additionalLibs			= MakeStringList( BINARY_NAME ),
 	};
 
 	options.defaultConfig = demo;

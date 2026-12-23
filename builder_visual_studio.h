@@ -271,7 +271,7 @@ static char *Builder_RelativePathTo( arena_t *results, const char *from, const c
 		}
 	}
 
-	stringBuilder_t sb = {};
+	stringBuilder_t sb = { 0 };
 
 	for ( uint64_t backIndex = 0; backIndex < numBacks; backIndex++ ) {
 		bool isLast = ( backIndex == numBacks - 1 );
@@ -693,7 +693,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 			if ( !foundDefaultPlatformName ) {
 				scratch_t errorScratch = Builder_GetScratch( NULL );
 
-				stringBuilder_t error = {};
+				stringBuilder_t error = { 0 };
 
 				StringBuilder_Appendf( errorScratch.arena, &error, "None of your platform names are any of the Visual Studio recognized defaults:\n" );
 				for ( size_t defaultPlatformIndex = 0; defaultPlatformIndex < BUILDER_COUNT_OF( defaultPlatformNames ); defaultPlatformIndex++ ) {
@@ -736,7 +736,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 	// delete old VS files if they exist but keep the root because were about to repopulate it
 	if ( Builder_FolderExists( projectFilesPath ) ) {
-		visualStudioDeleteOldFilesState_t deleteState = {};
+		visualStudioDeleteOldFilesState_t deleteState = { 0 };
 
 		Builder_VisitFiles( scratch.arena, projectFilesPath, BUILDER_FILE_VISIT_FILES | BUILDER_FILE_VISIT_FOLDERS, Builder_VSDeleteOldProjectFilesCallback, &deleteState );
 
@@ -745,7 +745,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 		// Builder_VisitFiles() walks breadth-first so a folder is always collected before its own children are
 		// delete all files first so that we can guarantee the folder is empty when we delete it
 		if ( deleteState.dotVSFolder ) {
-			visualStudioNukeFolderState_t nukeState = {};
+			visualStudioNukeFolderState_t nukeState = { 0 };
 
 			Builder_VisitFiles( scratch.arena, deleteState.dotVSFolder, BUILDER_FILE_VISIT_FILES | BUILDER_FILE_VISIT_FOLDERS | BUILDER_FILE_VISIT_RECURSIVE, Builder_VSNukeCollectCallback, &nukeState );
 
@@ -892,10 +892,10 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 		}
 
 		// gather all the files that the project will know about
-		visualStudioFileList_t sourceFiles = {};
-		visualStudioFileList_t headerFiles = {};
-		visualStudioFileList_t otherFiles = {};
-		visualStudioFilterPathList_t filterPaths = {};
+		visualStudioFileList_t sourceFiles = { 0 };
+		visualStudioFileList_t headerFiles = { 0 };
+		visualStudioFileList_t otherFiles = { 0 };
+		visualStudioFilterPathList_t filterPaths = { 0 };
 
 		for ( uint32_t configIndex = 0; configIndex < project->configsCount; configIndex++ ) {
 			Builder_VSAddFilesFromPatterns( scratch.arena, &sourceFiles, &headerFiles, &otherFiles, &filterPaths, &project->configs[configIndex].config->sourceFiles );
@@ -911,7 +911,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 			printf( "Generating %s ... ", projectPath );
 
-			stringBuilder_t vcxprojContent = {};
+			stringBuilder_t vcxprojContent = { 0 };
 
 			StringBuilder_Appendf( scratch.arena, &vcxprojContent, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" );
 			StringBuilder_Appendf( scratch.arena, &vcxprojContent, "<Project DefaultTargets=\"Build\" xmlns=\"http://schemas.microsoft.com/developer/msbuild/2003\">\n" );
@@ -1130,7 +1130,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 			printf( "Generating %s ... ", projectPath );
 
-			stringBuilder_t vcxprojUserContent = {};
+			stringBuilder_t vcxprojUserContent = { 0 };
 
 			StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" );
 			StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "<Project ToolsVersion=\"Current\" xmlns=\"http://schemas.microsoft.com/developer/msbuild/2003\">\n" );
@@ -1190,7 +1190,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 			printf( "Generating %s ... ", projectPath );
 
-			stringBuilder_t filtersContent = {};
+			stringBuilder_t filtersContent = { 0 };
 
 			StringBuilder_Appendf( scratch.arena, &filtersContent, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" );
 			StringBuilder_Appendf( scratch.arena, &filtersContent, "<Project ToolsVersion=\"4.0\" xmlns=\"http://schemas.microsoft.com/developer/msbuild/2003\">\n" );
@@ -1235,7 +1235,7 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 		printf( "Generating %s ... ", solutionFilename );
 
-		stringBuilder_t slnContent = {};
+		stringBuilder_t slnContent = { 0 };
 
 		StringBuilder_Appendf( scratch.arena, &slnContent, "\n" );
 		StringBuilder_Appendf( scratch.arena, &slnContent, "Microsoft Visual Studio Solution File, Format Version 12.00\n" );

@@ -5,8 +5,8 @@ v1.1.0, <RELEASE DATE HERE>:
 	* Call Builder_Generate10xWorkspace( BuilderOptions *, TenXWorkspace *, int argc, char **argv ) to generate a .10x file next to your build exe (or in TenXWorkspace::path, if set).
 	* One workspace entry is generated for every TenXConfig and TenXPlatform pair.
 	* See the quick start guide at the top of builder_10x.h for usage.
-* Deprecated BuildConfig::additionalIncludes in favour of BuildConfig::additionalIncludePaths.
-* Deprecated BuilderOptions::consolidateCompilerArgs in favour of BuilderOptions::consolidateCompilerArguments.
+* Deprecated BuildConfig::additionalIncludes in favour of BuildConfig::additionalIncludePaths.  It will be removed in a future release.
+* Deprecated BuilderOptions::consolidateCompilerArgs in favour of BuilderOptions::consolidateCompilerArguments.  It will be removed in a future release.
 	* Also fixed it not doing anything (whoops).
 * builder.h now compiles for Clang, GCC, and MSVC without any warnings when maximum warning levels are applied.
 * Builder now tells you when no --config was given and it's building BuilderOptions::defaultConfig instead.

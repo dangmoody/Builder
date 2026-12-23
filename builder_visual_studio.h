@@ -1032,17 +1032,17 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 				const char *fullBinaryPath = Builder_VSGetFullBinaryPath( scratch.arena, config );
 				char *fullBinaryPathFromProject = Builder_RelativePathTo( scratch.arena, projectFilesPath, fullBinaryPath );
 
-				for ( builderStringChunk_t *chunk = solution->platforms.head; chunk; chunk = chunk->next ) {
-					for ( uint32_t platformIndex = 0; platformIndex < chunk->count; platformIndex++ ) {
-						const char *platform = chunk->items[platformIndex];
+				for ( builderStringChunk_t *platformChunk = solution->platforms.head; platformChunk; platformChunk = platformChunk->next ) {
+					for ( uint32_t platformIndex = 0; platformIndex < platformChunk->count; platformIndex++ ) {
+						const char *platform = platformChunk->items[platformIndex];
 
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t<PropertyGroup Condition=\"\'$(Configuration)|$(Platform)\'==\'%s|%s\'\">\n", config->name, platform );
 
 						// external include paths
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<ExternalIncludePath>" );
-						for ( builderStringChunk_t *chunk = buildConfig->additionalIncludePaths.head; chunk; chunk = chunk->next ) {
-							for ( uint32_t includeIndex = 0; includeIndex < chunk->count; includeIndex++ ) {
-								const char *include = chunk->items[includeIndex];
+						for ( builderStringChunk_t *includeChunk = buildConfig->additionalIncludePaths.head; includeChunk; includeChunk = includeChunk->next ) {
+							for ( uint32_t includeIndex = 0; includeIndex < includeChunk->count; includeIndex++ ) {
+								const char *include = includeChunk->items[includeIndex];
 
 								if ( Builder_PathIsAbsolute( include ) ) {
 									StringBuilder_Appendf( scratch.arena, &vcxprojContent, "%s;", include );
@@ -1056,9 +1056,9 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 
 						// external library paths
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<LibraryPath>" );
-						for ( builderStringChunk_t *chunk = buildConfig->additionalLibPaths.head; chunk; chunk = chunk->next ) {
-							for ( uint32_t libPathIndex = 0; libPathIndex < chunk->count; libPathIndex++ ) {
-								const char *libPath = chunk->items[libPathIndex];
+						for ( builderStringChunk_t *libPathChunk = buildConfig->additionalLibPaths.head; libPathChunk; libPathChunk = libPathChunk->next ) {
+							for ( uint32_t libPathIndex = 0; libPathIndex < libPathChunk->count; libPathIndex++ ) {
+								const char *libPath = libPathChunk->items[libPathIndex];
 
 								if ( Builder_PathIsAbsolute( libPath ) ) {
 									StringBuilder_Appendf( scratch.arena, &vcxprojContent, "%s;", libPath );
@@ -1076,27 +1076,27 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 						// build command
 						// "&amp;&amp;" is "&&" xml-escaped - NMakeBuildCommandLine is xml text content, not an attribute
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<NMakeBuildCommandLine>cd /d \"%s\" &amp;&amp; \"%s\" %s%s", buildCommandDir, buildCommand, ARG_CONFIG, buildConfig->name );
-						for ( builderStringChunk_t *chunk = config->additionalBuildArgs.head; chunk; chunk = chunk->next ) {
-							for ( uint32_t argIndex = 0; argIndex < chunk->count; argIndex++ ) {
-								StringBuilder_Appendf( scratch.arena, &vcxprojContent, " %s", chunk->items[argIndex] );
+						for ( builderStringChunk_t *buildArgsChunk = config->additionalBuildArgs.head; buildArgsChunk; buildArgsChunk = buildArgsChunk->next ) {
+							for ( uint32_t buildArgIndex = 0; buildArgIndex < buildArgsChunk->count; buildArgIndex++ ) {
+								StringBuilder_Appendf( scratch.arena, &vcxprojContent, " %s", buildArgsChunk->items[buildArgIndex] );
 							}
 						}
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "</NMakeBuildCommandLine>\n" );
 
 						// rebuild command
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<NMakeReBuildCommandLine>cd /d \"%s\" &amp;&amp; \"%s\" %s%s", buildCommandDir, buildCommand, ARG_CONFIG, buildConfig->name );
-						for ( builderStringChunk_t *chunk = config->additionalBuildArgs.head; chunk; chunk = chunk->next ) {
-							for ( uint32_t argIndex = 0; argIndex < chunk->count; argIndex++ ) {
-								StringBuilder_Appendf( scratch.arena, &vcxprojContent, " %s", chunk->items[argIndex] );
+						for ( builderStringChunk_t *rebuildArgsChunk = config->additionalBuildArgs.head; rebuildArgsChunk; rebuildArgsChunk = rebuildArgsChunk->next ) {
+							for ( uint32_t rebuildArgIndex = 0; rebuildArgIndex < rebuildArgsChunk->count; rebuildArgIndex++ ) {
+								StringBuilder_Appendf( scratch.arena, &vcxprojContent, " %s", rebuildArgsChunk->items[rebuildArgIndex] );
 							}
 						}
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "</NMakeReBuildCommandLine>\n" );
 
 						// preprocessor definitions
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "\t\t<NMakePreprocessorDefinitions>" );
-						for ( builderStringChunk_t *chunk = buildConfig->defines.head; chunk; chunk = chunk->next ) {
-							for ( uint32_t defineIndex = 0; defineIndex < chunk->count; defineIndex++ ) {
-								StringBuilder_Appendf( scratch.arena, &vcxprojContent, "%s;", chunk->items[defineIndex] );
+						for ( builderStringChunk_t *defineChunk = buildConfig->defines.head; defineChunk; defineChunk = defineChunk->next ) {
+							for ( uint32_t defineIndex = 0; defineIndex < defineChunk->count; defineIndex++ ) {
+								StringBuilder_Appendf( scratch.arena, &vcxprojContent, "%s;", defineChunk->items[defineIndex] );
 							}
 						}
 						StringBuilder_Appendf( scratch.arena, &vcxprojContent, "$(NMakePreprocessorDefinitions)" );
@@ -1154,9 +1154,9 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 				const char *fullBinaryPath = Builder_VSGetFullBinaryPath( scratch.arena, config );
 				char *fullBinaryPathFromProject = Builder_RelativePathTo( scratch.arena, projectFilesPath, fullBinaryPath );
 
-				for ( builderStringChunk_t *chunk = solution->platforms.head; chunk; chunk = chunk->next ) {
-					for ( uint32_t platformIndex = 0; platformIndex < chunk->count; platformIndex++ ) {
-						const char *platform = chunk->items[platformIndex];
+				for ( builderStringChunk_t *platformChunk = solution->platforms.head; platformChunk; platformChunk = platformChunk->next ) {
+					for ( uint32_t platformIndex = 0; platformIndex < platformChunk->count; platformIndex++ ) {
+						const char *platform = platformChunk->items[platformIndex];
 
 						StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "\t<PropertyGroup Condition=\"\'$(Configuration)|$(Platform)\'==\'%s|%s\'\">\n", config->name, platform );
 						StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "\t\t<DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>\n" );	// TODO(DM): do we want to include the other debugger types?
@@ -1168,9 +1168,9 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 						// if debugger arguments were specified, put those in
 						if ( config->debuggerArguments.count > 0 ) {
 							StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "\t\t<LocalDebuggerCommandArguments>" );
-							for ( builderStringChunk_t *chunk = config->debuggerArguments.head; chunk; chunk = chunk->next ) {
-								for ( uint32_t argIndex = 0; argIndex < chunk->count; argIndex++ ) {
-									StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "%s ", chunk->items[argIndex] );
+							for ( builderStringChunk_t *debuggerArgsChunk = config->debuggerArguments.head; debuggerArgsChunk; debuggerArgsChunk = debuggerArgsChunk->next ) {
+								for ( uint32_t debuggerArgIndex = 0; debuggerArgIndex < debuggerArgsChunk->count; debuggerArgIndex++ ) {
+									StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "%s ", debuggerArgsChunk->items[debuggerArgIndex] );
 								}
 							}
 							StringBuilder_Appendf( scratch.arena, &vcxprojUserContent, "</LocalDebuggerCommandArguments>\n" );

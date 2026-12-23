@@ -3041,7 +3041,7 @@ static void Builder_AddSanitizerArgs( scratch_t *scratch, stringBuilder_t *compi
 	for ( uint32_t sanitizerBitIndex = 0; sanitizerBitIndex < sanitizers; sanitizerBitIndex++ ) {
 		SanitizerFlagBits sanitizerFlagBit = (SanitizerFlagBits) ( 1 << sanitizerBitIndex );
 
-		if ( ( sanitizers & sanitizerFlagBit ) == 0 ) {
+		if ( ( sanitizers & (SanitizerFlags) sanitizerFlagBit ) == 0 ) {
 			continue;
 		}
 
@@ -4017,7 +4017,7 @@ static const char *Builder_CreateLinkCommand( arena_t *commandArena, builderLink
 			for ( uint32_t sanitizerBitIndex = 0; sanitizerBitIndex < config->sanitizers; sanitizerBitIndex++ ) {
 				SanitizerFlagBits sanitizerFlagBit = (SanitizerFlagBits) ( 1 << sanitizerBitIndex );
 
-				if ( ( config->sanitizers & sanitizerFlagBit ) == 0 ) {
+				if ( ( config->sanitizers & (SanitizerFlags) sanitizerFlagBit ) == 0 ) {
 					continue;
 				}
 
@@ -4277,7 +4277,7 @@ static builderBuildResult_t Builder_BuildConfig( builderBuildContext_t *context,
 			// msvc only supports the address sanitizer
 			// the other sanitizers it supports arent exposed by builder because they're specific to msvc
 			// cl.exe only warns about the others and carries on, so the build would silently go ahead without them
-			if ( context->compilerIsMSVC && ( config->sanitizers & ~SANITIZER_ADDRESS ) != 0 ) {
+			if ( context->compilerIsMSVC && ( ( config->sanitizers & (SanitizerFlags) ~SANITIZER_ADDRESS ) != 0 ) ) {
 				Builder_Error( "Config \"%s\" uses sanitizers that MSVC doesn't support.  MSVC only supports SANITIZER_ADDRESS.\n", config->name );
 				Builder_RewindArena( context->buildScratch->arena, &configStart );
 				context->builtConfigs--;

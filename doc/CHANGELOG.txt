@@ -10,7 +10,9 @@ v1.1.0, <RELEASE DATE HERE>:
 	* Also fixed it not doing anything (whoops).
 * builder.h now compiles for Clang, GCC, and MSVC without any warnings when maximum warning levels are applied.
 * Builder now tells you when no --config was given and it's building BuilderOptions::defaultConfig instead.
-* Fixed Visual Studio project generation outputting a bad path for <LocalDebuggerCommand>.
+* Visual Studio:
+	* Fixed filters completely breaking when adding extra files via extraFiles that were also in the root folder.
+	* Fixed project generation outputting a bad path for <LocalDebuggerCommand>.
 
 ----------------------------------------------------------------
 

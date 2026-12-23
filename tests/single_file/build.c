@@ -5,9 +5,10 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *config = CreateBuildConfig( &options );
+
 	Test_ApplyCompilerOverride( &options, argc, argv );
 
-	BuildConfig *config = CreateBuildConfig( &options );
 	*config = (BuildConfig) {
 		.name			= "single_file",
 		.binaryType		= BINARY_TYPE_EXE,

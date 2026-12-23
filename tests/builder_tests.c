@@ -238,7 +238,7 @@ static char *Test_RunProcess( arena_t *arena, const char *args, const int32_t ex
 }
 
 static void Test_RawCompileBuildEXE( arena_t *arena, const char *buildSourceFilename, const char *buildEXEFilename ) {
-	const char *args = Builder_FormatString( arena, "%s -Werror -Wall -Wextra -Wpedantic -o \"%s\" %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
+	const char *args = Builder_FormatString( arena, "%s -Werror -Weverything -Wall -Wextra -Wpedantic -o \"%s\" %s", Test_GetCompilerPath( COMPILER_CLANG ), buildEXEFilename, buildSourceFilename );
 
 	Test_RunProcess( arena, args, 0, true );
 }

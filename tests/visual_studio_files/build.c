@@ -8,6 +8,8 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *mathlib = CreateBuildConfig( &options );
+	BuildConfig *app = CreateBuildConfig( &options );
 
 	Test_ApplyCompilerOverride( &options, argc, argv );
 
@@ -16,7 +18,6 @@ int main( int argc, char **argv ) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	BuildConfig *mathlib = CreateBuildConfig( &options );
 	*mathlib = (BuildConfig) {
 		.name					= "mathlib",
 		.binaryName				= "mathlib",
@@ -35,7 +36,6 @@ int main( int argc, char **argv ) {
 		AddDefines( mathlib, "MATHLIB_BUILDING", "_DEBUG" );
 	}
 
-	BuildConfig *app = CreateBuildConfig( &options );
 	*app = (BuildConfig) {
 		.name					= "app",
 		.binaryName				= "app",

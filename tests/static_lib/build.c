@@ -5,6 +5,9 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *libConfig = CreateBuildConfig( &options );
+	BuildConfig *programConfig = CreateBuildConfig( &options );
+
 	Test_ApplyCompilerOverride( &options, argc, argv );
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
@@ -12,7 +15,6 @@ int main( int argc, char **argv ) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	BuildConfig *libConfig = CreateBuildConfig( &options );
 	*libConfig = (BuildConfig) {
 		.name			= "lib",
 		.binaryName		= "test_static_lib",
@@ -20,7 +22,6 @@ int main( int argc, char **argv ) {
 		.binaryType		= BINARY_TYPE_STATIC_LIBRARY,
 	};
 
-	BuildConfig *programConfig = CreateBuildConfig( &options );
 	*programConfig = (BuildConfig) {
 		.name					= "program",
 		.dependsOn				= MakeDependencies( libConfig ),

@@ -5,6 +5,8 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *config = CreateBuildConfig( &options );
+
 	Test_ApplyCompilerOverride( &options, argc, argv );
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
@@ -12,7 +14,6 @@ int main( int argc, char **argv ) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	BuildConfig *config = CreateBuildConfig( &options );
 	*config = (BuildConfig) {
 		.name			= "multiple_files",
 		.binaryName		= "test_build_multiple_files",

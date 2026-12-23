@@ -11,8 +11,6 @@
 
 // SDL's wayland backend includes client headers and links protocol glue that wayland-scanner generates from wayland-protocols/*.xml
 static void GenerateWaylandProtocols( BuildConfig *config ) {
-	(void) config;
-
 	const char *cmd =
 		"mkdir -p " WAYLAND_PROTOCOLS_FOLDER " && "
 		"for xml in wayland-protocols/*.xml; do "
@@ -23,6 +21,8 @@ static void GenerateWaylandProtocols( BuildConfig *config ) {
 			"[ \"$c\" -nt \"$xml\" ] || wayland-scanner private-code \"$xml\" \"$c\" || exit 1; "
 		"done";
 
+	(void) config;
+
 	if ( system( cmd ) != 0 ) {
 		fprintf( stderr, "Failed to generate wayland protocols.  Is wayland-scanner installed?\n" );
 		exit( 1 );
@@ -32,6 +32,9 @@ static void GenerateWaylandProtocols( BuildConfig *config ) {
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *sdl = CreateBuildConfig( &options );
+	BuildConfig *demo = CreateBuildConfig( &options );
+
 	Test_ApplyCompilerOverride( &options, argc, argv );
 	options.consolidateCompilerArguments = true;
 
@@ -42,7 +45,6 @@ int main( int argc, char **argv ) {
 
 	// the cross-platform half goes in the initialiser; the per-platform half is appended below, because a #if inside a
 	// macro argument list is undefined behaviour (clang's -Wembedded-directive) even though it happens to work
-	BuildConfig *sdl = CreateBuildConfig( &options );
 	*sdl = (BuildConfig) {
 		.name			= "sdl",
 		.binaryType		= BINARY_TYPE_DYNAMIC_LIBRARY,
@@ -202,9 +204,7 @@ int main( int argc, char **argv ) {
 
 	// only build the wayland backend if its headers and wayland-scanner are installed
 	// x11-only machines skip it entirely and SDL falls back to x11
-	bool hasWayland = system( "pkg-config --exists wayland-client wayland-cursor wayland-egl xkbcommon && command -v wayland-scanner > /dev/null" ) == 0;
-
-	if ( hasWayland ) {
+	if ( system( "pkg-config --exists wayland-client wayland-cursor wayland-egl xkbcommon && command -v wayland-scanner > /dev/null" ) == 0 ) {
 		AddDefines( sdl, "SDL_VIDEO_DRIVER_WAYLAND" );
 		AddIncludes( sdl, WAYLAND_PROTOCOLS_FOLDER );
 		AddSourceFiles( sdl, "src/video/wayland/*.c", WAYLAND_PROTOCOLS_FOLDER "/*.c" );
@@ -227,7 +227,6 @@ int main( int argc, char **argv ) {
 #endif
 	}
 
-	BuildConfig *demo = CreateBuildConfig( &options );
 	*demo = (BuildConfig) {
 		.name					= "demo",
 		.binaryType				= BINARY_TYPE_EXE,

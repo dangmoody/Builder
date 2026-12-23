@@ -6,6 +6,9 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	SanitizerFlags sanitizers = 0;
+	BuildConfig *config = CreateBuildConfig( &options );
+
 	Test_ApplyCompilerOverride( &options, argc, argv );
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
@@ -13,7 +16,6 @@ int main( int argc, char **argv ) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	SanitizerFlags sanitizers = 0;
 	if ( HasCommandLineArg( argc, argv, "--" SANITIZER_TEST_ARG_UNDEFINED_BEHAVIOR ) ) {
 		sanitizers |= SANITIZER_UNDEFINED_BEHAVIOR;
 	}
@@ -34,7 +36,6 @@ int main( int argc, char **argv ) {
 		sanitizers |= SANITIZER_THREAD;
 	}
 
-	BuildConfig *config = CreateBuildConfig( &options );
 	*config = (BuildConfig) {
 		.name			= "sanitizers",
 		.binaryName		= "test_sanitizers",

@@ -6,13 +6,13 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *config = CreateBuildConfig( &options );
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
 	*options.selfRebuildConfig = (BuildConfig) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	BuildConfig *config = CreateBuildConfig( &options );
 	config->name = "config";
 	config->binaryType = BINARY_TYPE_EXE;
 	config->binaryName = "test_generate_vs_code_json";

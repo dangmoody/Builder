@@ -6,13 +6,14 @@
 
 int main( int argc, char **argv ) {
 	BuilderOptions options = { 0 };
+	BuildConfig *debug = CreateBuildConfig( &options );
+	BuildConfig *release = CreateBuildConfig( &options );
 
 	options.selfRebuildConfig = CreateBuildConfig( &options );
 	*options.selfRebuildConfig = (BuildConfig) {
 		.sourceFiles	= MakeStringList( "build.c" ),
 	};
 
-	BuildConfig *debug = CreateBuildConfig( &options );
 	*debug = (BuildConfig) {
 		.name			= "Debug",
 		.binaryType		= BINARY_TYPE_EXE,
@@ -22,7 +23,6 @@ int main( int argc, char **argv ) {
 		.defines		= MakeStringList( "TEST_DEBUG" ),
 	};
 
-	BuildConfig *release = CreateBuildConfig( &options );
 	*release = (BuildConfig) {
 		.name			= "Release",
 		.binaryType		= BINARY_TYPE_EXE,

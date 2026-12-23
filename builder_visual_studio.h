@@ -91,6 +91,14 @@ Generated projects will call to your build.exe.
 extern "C" {
 #endif
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeclaration-after-statement"
+#pragma clang diagnostic ignored "-Wpre-c11-compat"
+#pragma clang diagnostic ignored "-Wpadded"
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
+#endif // __clang__
+
 #include "builder.h"
 
 typedef struct VisualStudioConfig {
@@ -1342,6 +1350,10 @@ bool Builder_GenerateVisualStudioSolution( BuilderOptions *options, VisualStudio
 }
 
 #endif // BUILDER_VISUAL_STUDIO_IMPLEMENTATION
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif // __clang__
 
 #ifdef __cplusplus
 }

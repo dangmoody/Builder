@@ -533,7 +533,7 @@ int			Build( BuilderOptions *options, int argc, char **argv );
 
 enum {
 	BUILDER_VERSION_MAJOR	= 1,
-	BUILDER_VERSION_MINOR	= 0,
+	BUILDER_VERSION_MINOR	= 1,
 	BUILDER_VERSION_PATCH	= 0,
 };
 
